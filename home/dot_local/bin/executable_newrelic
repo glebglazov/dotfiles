@@ -1,0 +1,10 @@
+#!/bin/zsh
+# The Homebrew New Relic CLI, called by its path: the newrelic_rpm gem also
+# installs a "newrelic" binstub. Every caller goes through vakhter run, which
+# fills the token reference, so no shell or agent holds the real key.
+bin="${BREW_PREFIX:-/opt/homebrew/opt}/newrelic-cli/bin/newrelic"
+export NEW_RELIC_API_KEY="${NEW_RELIC_API_KEY:-vakhter://newrelic#prod}"
+if [[ $NEW_RELIC_API_KEY == vakhter://* ]] && (( $+commands[vakhter] )); then
+    exec vakhter run -- "$bin" "$@"
+fi
+exec "$bin" "$@"
