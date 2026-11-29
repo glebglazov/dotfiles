@@ -2,6 +2,9 @@
 # shells, so without this a script or agent shell resolves `node` to Homebrew's
 # and every native module built against mise's Node fails to load.
 export PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH"
+# ~/.local/bin precedes the shims, so its wrappers, such as gh, run in every
+# shell and not only where a zsh function of the same name loads.
+export PATH="$HOME/.local/bin:$PATH"
 
 {{ if eq .chezmoi.os "darwin" -}}
 export BREW_PREFIX=/opt/homebrew/opt
@@ -28,7 +31,10 @@ export LC_ALL=en_US.UTF-8
 
 export GITHUB_USER=glebglazov
 {{- if or .work .personal }}
-export GH_TOKEN="{{ .githubWorkTokenBase }}token"
+# gh gets the gateway token from vakhter run, never the real secret.
+# GITHUB_TOKEN stays a 1Password reference until vakhter serves npm.pkg.github.com.
+export VAKHTER_TOKEN="$(cat "$HOME/Library/Application Support/vakhter/gleb.token" 2>/dev/null)"
+export GH_TOKEN="vakhter://github#work"
 export GITHUB_TOKEN="{{ .githubWorkTokenBase }}token"
 {{- end }}
 
@@ -44,7 +50,7 @@ export QUICKOPEN_FOLDER_0=~/.local/share/chezmoi
 
 export MISE_GITHUB_TOKEN=""
 
-export PATH="$PATH:$HOME/.local/bin:$HOME/.local/share/git-pile/bin:$HOME/private/scripts"
+export PATH="$PATH:$HOME/.local/share/git-pile/bin:$HOME/private/scripts"
 {{- if eq .chezmoi.os "darwin" }}
 
 # A tmux server that an older Muxify build started keeps that app's

@@ -1,0 +1,19 @@
+#!/bin/zsh
+# GH_TOKEN holds a token reference, not a secret. Every caller of gh, an
+# interactive shell, an agent, a script or git, goes through vakhter run,
+# which fills the reference and sends the call through the gateway.
+self=${0:A}
+# Skip the mise shims: for a tool that mise does not activate, a shim hands
+# the call to the next gh on PATH, which is this file again.
+for dir in "${path[@]:#*/mise/shims}"; do
+    bin="${dir:-.}/gh"
+    if [[ -x $bin && ! -d $bin && ! $bin -ef $self ]]; then
+        if [[ $GH_TOKEN == vakhter://* ]] && (( $+commands[vakhter] )); then
+            exec vakhter run -- "$bin" "$@"
+        fi
+        exec "$bin" "$@"
+    fi
+done
+
+print -u2 'gh: no gh executable found in PATH'
+exit 127
