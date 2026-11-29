@@ -3,6 +3,7 @@ set -euo pipefail
 
 config=$(
     tomato set model_context_window 872000 |
+        tomato set model_auto_compact_token_limit 250000 |
         tomato set check_for_update_on_startup false |
         tomato set developer_instructions '"When you reply to me, answer the question in the first sentence. Use short paragraphs. Skip praise and recaps.
 

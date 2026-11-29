@@ -25,6 +25,11 @@ printf '%s' "$input" | jq --arg pstack_marketplace "$HOME/.claude/pstack-marketp
     | .skipDangerousModePermissionPrompt = true
     | .statusLine = {"type": "command", "command": "~/.claude/status-line"}
     | .autoMemoryEnabled = false
+    # Compaction fires at this window minus a 20k summary buffer: 250k tokens.
+    | .autoCompactEnabled = true
+    | .autoCompactWindow = 270000
+    # /autocompact saves a per-model window here, and it beats the top-level one.
+    | if .modelSettings then .modelSettings |= map_values(del(.autoCompactWindow)) else . end
     | del(.autoEnableMemory)   # no such setting; was a silent no-op
     | .enabledPlugins = {
         "skill-creator@claude-plugins-official": true,
