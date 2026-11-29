@@ -35,7 +35,9 @@ export GITHUB_USER=glebglazov
 # npm tools through vakhter run, which fills them with the gateway token.
 export VAKHTER_TOKEN="$(cat "$HOME/Library/Application Support/vakhter/gleb.token" 2>/dev/null)"
 export GH_TOKEN="vakhter://github#work"
-export GITHUB_TOKEN="vakhter://github#work"
+# Not GITHUB_TOKEN: mise sends that one to GitHub for its own calls, and
+# GitHub answers 401 to a token reference. ~/.npmrc reads this name.
+export GITHUB_NPM_TOKEN="vakhter://github#work"
 {{- end }}
 
 export RIPGREP_CONFIG_PATH=$HOME/.config/ripgrep/config

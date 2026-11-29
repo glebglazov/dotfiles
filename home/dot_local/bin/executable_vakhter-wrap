@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Runs the tool this link is named for (~/.local/bin/npm -> vakhter-wrap).
 # When the env holds a token reference, such as
-# GITHUB_TOKEN=vakhter://github#work, the tool goes through vakhter run, which
+# GITHUB_NPM_TOKEN=vakhter://github#work, the tool goes through vakhter run, which
 # fills the reference with the gateway token and sets the proxy and the CA.
 tool=${0:t}
 self=${0:A}
