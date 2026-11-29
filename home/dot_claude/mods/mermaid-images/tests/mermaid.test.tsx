@@ -62,28 +62,66 @@ test('a rendered diagram is drawn as a picture, the engine drawing the opening p
   await ui.unmount()
 })
 
-test('a diagram mmdc rejects is left to the engine, with the reason under it', async ($, on) => {
+// What Node printed when mmdc's own files were missing: the cause sits below the first line.
+const NODE_STACK = [
+  'node:internal/modules/cjs/loader:1568',
+  '  throw err;',
+  '  ^',
+  '',
+  "Error: Cannot find module '/x/cli.js'",
+  '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+].join('\n')
+
+test('a diagram mmdc rejects is left to the engine, with the error line under it', async ($, on) => {
   drawLikeTheEngine(on)
   on('env.get', () => ({ value: '/home/me' }))
   on('fs.exists', () => ({ value: false }))
   on('fs.write', () => ({ value: undefined }))
   on('clock.after', () => ({ value: undefined }))
   on('process.run', () => ({
-    value: {
-      exitCode: 1,
-      stdout: '',
-      stderr: 'Parse error on line 2\nstack...',
-      isStdoutTruncated: false,
-      isStderrTruncated: false,
-    },
+    value: { exitCode: 1, stdout: '', stderr: NODE_STACK, isStdoutTruncated: false, isStderrTruncated: false },
   }))
 
   const ui = await $.ui.mount({ ...REPLY, props: { text: WITH_DIAGRAM, isFirstOfReply: true } })
 
   expect(
-    await eventually(() => ui.find({ type: 'Text', text: /mermaid: Parse error on line 2/ })),
+    await eventually(() => ui.find({ type: 'Text', text: "mermaid: Error: Cannot find module '/x/cli.js'" })),
   ).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /engine: Here is the flow:\n\n```mermaid/ })).toBeDefined()
   expect(await ui.find({ type: 'Image' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('a sequence diagram reaches mmdc with each bare # written as an entity', async ($, on) => {
+  drawLikeTheEngine(on)
+  on('env.get', () => ({ value: '/home/me' }))
+  on('fs.exists', () => ({ value: false }))
+  on('clock.after', () => ({ value: undefined }))
+  let written: string | undefined
+  on('fs.write', ($, e) => {
+    written = e.text
+
+    return { value: undefined }
+  })
+  on('process.run', () => ({
+    value: { exitCode: 1, stdout: '', stderr: 'Error: stop here', isStdoutTruncated: false, isStderrTruncated: false },
+  }))
+  const source = [
+    '%%{init: {"theme": "dark"}}%%',
+    'sequenceDiagram',
+    '  %% keep #this',
+    '  OS-->>App: Muxify #1, which no longer runs',
+    '  App-->>op: #quot;quoted#quot; and #35; already',
+  ].join('\n')
+
+  const ui = await $.ui.mount({ ...REPLY, props: { text: '```mermaid\n' + source + '\n```', isFirstOfReply: true } })
+
+  expect(await eventually(async () => written)).toBe([
+    '%%{init: {"theme": "dark"}}%%',
+    'sequenceDiagram',
+    '  %% keep #this',
+    '  OS-->>App: Muxify #35;1, which no longer runs',
+    '  App-->>op: #quot;quoted#quot; and #35; already',
+  ].join('\n'))
   await ui.unmount()
 })

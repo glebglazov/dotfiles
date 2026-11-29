@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Render } from '../types'
+import { escapeHashes } from './escape'
 import { split } from './split'
 
 // mermaid-cli ships puppeteer-core without a browser, so mmdc needs Chrome's path.
@@ -87,7 +88,9 @@ async function picture(
   known: Record<string, Render>,
   maxColumns: number,
 ): Promise<Picture> {
-  const hash = await sha256(MMDC_OPTIONS.join(' ') + '\n' + source)
+  // Hashing what mmdc reads makes a diagram drawn before an escape rule existed draw again.
+  const input = escapeHashes(source)
+  const hash = await sha256(MMDC_OPTIONS.join(' ') + '\n' + input)
   const png = `${dir}/${hash}.png`
 
   if (await $.fs.exists(png)) {
@@ -102,7 +105,7 @@ async function picture(
   if (!inFlight.has(hash)) {
     inFlight.add(hash)
     // A hook's own calls end with its dispatch; a timer's callback outlives it.
-    $.clock.after(0, () => void renderDiagram($, source, dir, hash))
+    $.clock.after(0, () => void renderDiagram($, input, dir, hash))
   }
 
   return { kind: 'pending' }
@@ -120,9 +123,9 @@ async function renderDiagram($: EngineInterface, source: string, dir: string, ha
     )
     render = run.exitCode === 0
       ? { status: 'ready' }
-      : { status: 'failed', error: firstLine(run.stderr) || `mmdc exited ${run.exitCode}` }
+      : { status: 'failed', error: errorLine(run.stderr) || `mmdc exited ${run.exitCode}` }
   } catch (error) {
-    render = { status: 'failed', error: firstLine(String(error)) }
+    render = { status: 'failed', error: errorLine(String(error)) }
   }
 
   inFlight.delete(hash)
@@ -168,6 +171,9 @@ function fenced(source: string) {
   return '```mermaid\n' + source + '\n```'
 }
 
-function firstLine(text: string) {
-  return text.trim().split('\n')[0]?.trim() ?? ''
+// mmdc's error sits inside a Node or browser stack trace, so its first line is often noise.
+function errorLine(text: string) {
+  const lines = text.split('\n').map(line => line.trim()).filter(line => line !== '')
+
+  return lines.find(line => /^\w*Error\b/.test(line)) ?? lines[0] ?? ''
 }
