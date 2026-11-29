@@ -1,3 +1,4 @@
 {{ if .work -}}
-export BUNDLE_RUBYGEMS__PKG__GITHUB__COM="{{ printf "%v%v" .githubWorkTokenBase "username_and_token" }}"
+# A user:token pair for Bundler; vakhter run fills it with the gateway token.
+export BUNDLE_RUBYGEMS__PKG__GITHUB__COM="vakhter://glebglazov@github#work"
 {{ end -}}

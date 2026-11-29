@@ -26,6 +26,11 @@ op_run=()
 if command -v op-cache >/dev/null 2>&1; then
   op_run=(op-cache run --)
 fi
+# Token references (vakhter://…, e.g. the Bundler credential) work only under
+# vakhter run, which fills them and sends HTTPS through the gateway.
+if command -v vakhter >/dev/null 2>&1 && env | grep -q '^[^=]*=vakhter://'; then
+  op_run+=(vakhter run --)
+fi
 
 ruby_bin="$(mise which ruby 2>/dev/null || true)"
 if [ -z "$ruby_bin" ]; then
