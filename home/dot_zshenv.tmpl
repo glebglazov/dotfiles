@@ -31,11 +31,11 @@ export LC_ALL=en_US.UTF-8
 
 export GITHUB_USER=glebglazov
 {{- if or .work .personal }}
-# gh gets the gateway token from vakhter run, never the real secret.
-# GITHUB_TOKEN stays a 1Password reference until vakhter serves npm.pkg.github.com.
+# Token references, not secrets: the wrappers in ~/.local/bin run gh and the
+# npm tools through vakhter run, which fills them with the gateway token.
 export VAKHTER_TOKEN="$(cat "$HOME/Library/Application Support/vakhter/gleb.token" 2>/dev/null)"
 export GH_TOKEN="vakhter://github#work"
-export GITHUB_TOKEN="{{ .githubWorkTokenBase }}token"
+export GITHUB_TOKEN="vakhter://github#work"
 {{- end }}
 
 export RIPGREP_CONFIG_PATH=$HOME/.config/ripgrep/config

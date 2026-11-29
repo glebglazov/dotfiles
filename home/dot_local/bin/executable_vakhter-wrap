@@ -1,0 +1,27 @@
+#!/bin/zsh
+# Runs the tool this link is named for (~/.local/bin/npm -> vakhter-wrap).
+# When the env holds a token reference, such as
+# GITHUB_TOKEN=vakhter://github#work, the tool goes through vakhter run, which
+# fills the reference with the gateway token and sets the proxy and the CA.
+tool=${0:t}
+self=${0:A}
+real=$(mise which "$tool" 2>/dev/null)
+if [[ -z $real || $real -ef $self ]]; then
+    real=
+    # Skip the mise shims: for a tool that mise does not activate, a shim hands
+    # the call to the next one on PATH, which is this link again.
+    for dir in "${path[@]:#*/mise/shims}"; do
+        if [[ -x $dir/$tool && ! -d $dir/$tool && ! $dir/$tool -ef $self ]]; then
+            real=$dir/$tool
+            break
+        fi
+    done
+fi
+if [[ -z $real ]]; then
+    print -u2 "$tool: no $tool executable found"
+    exit 127
+fi
+if (( $+commands[vakhter] )) && env | grep -q '^[^=]*=vakhter://'; then
+    exec vakhter run -- "$real" "$@"
+fi
+exec "$real" "$@"
