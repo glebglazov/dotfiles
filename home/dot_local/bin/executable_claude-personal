@@ -1,0 +1,6 @@
+#!/bin/zsh
+# Claude Code on my personal subscription. vakhter run fills the token
+# reference and sends the calls through the gateway, so the session never
+# holds the real OAuth token. Plain `claude` stays as it is.
+export CLAUDE_CODE_OAUTH_TOKEN="vakhter://anthropic"
+exec vakhter run -- claude "$@"
