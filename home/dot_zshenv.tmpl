@@ -1,7 +1,13 @@
 # mise shims must precede Homebrew: mise activate only runs in interactive
 # shells, so without this a script or agent shell resolves `node` to Homebrew's
 # and every native module built against mise's Node fails to load.
+# Homebrew is here and not only in .zshrc, so a non-interactive shell, such as
+# Muxify's over SSH, runs the same tmux as the server an interactive one started.
+{{ if eq .chezmoi.os "darwin" -}}
 export PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH"
+{{ else -}}
+export PATH="$HOME/.local/share/mise/shims:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$PATH"
+{{ end -}}
 # ~/.local/bin precedes the shims, so its wrappers, such as gh, run in every
 # shell and not only where a zsh function of the same name loads.
 export PATH="$HOME/.local/bin:$PATH"
