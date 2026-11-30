@@ -180,3 +180,9 @@ A comment explains one of two things, chosen by where it sits:
   Explain what actually happens when this runs.
 
 Be brief. If neither direction applies, write no comment.
+{{- /* Private instructions come from the private submodule, so this public file only names it. */}}
+{{- $private := joinPath .chezmoi.sourceDir "literal_private/dot_agents/AGENTS.md" }}
+{{- if stat $private }}
+
+{{ include $private }}
+{{- end }}
