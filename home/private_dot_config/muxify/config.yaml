@@ -1,3 +1,6 @@
+# Machine-only and private settings, from the private submodule.
+override: ~/private/.config/muxify/config.yaml
+
 ghostty:
   # The profiles (personal, work) only add a `command`, and Muxify starts
   # its own terminal command, so it loads the shared part directly.
@@ -42,7 +45,6 @@ sidebar:
       summary: ''
 
 topics:
-  in_play: 3
   tags:
     personal:
       color: {light: '#5E8C6A', dark: '#7FA88A'}
