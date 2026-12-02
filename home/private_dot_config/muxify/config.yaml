@@ -115,6 +115,17 @@ command_palettes:
 diagnostics:
   enabled: true
 
+# The Chat View is in development and off by default.
+chat_view:
+  enabled: false
+
+# A membr chat is an Agent of its own. Its Chat View runs `membr adapter
+# <agent>`, which reads the chat from the running membr hub.
+agents:
+  membr:
+    name: Membr
+    adapter: [membr, adapter]
+
 # Add a Session lists folders only: no running Sessions, no Worktrees.
 pick_lists:
   add_session:
