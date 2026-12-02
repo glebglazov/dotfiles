@@ -56,7 +56,9 @@ owner_pid() { # the agent process above this shell; the calling shell when no ag
     case "${comm##*/}" in claude|codex|amp|opencode|pi|cursor-agent) echo "$p"; return ;; esac
     p=$(ps -o ppid= -p "$p" | tr -d ' ')
   done
-  echo "$PPID"
+  # A command started with nohup or & outlives its shell, and launchd (process 1) becomes its parent. Process 1
+  # never exits, so a lease in its name would never end with its owner: this process owns it then.
+  if [ "$PPID" -gt 1 ]; then echo "$PPID"; else echo "$$"; fi
 }
 
 # Runs under the lease guard lock, so two agents cannot both see the lease free.
@@ -64,7 +66,8 @@ owner_pid() { # the agent process above this shell; the calling shell when no ag
 lease_take() {
   local u=$1 me=$2 f pid until now
   f=$(lease_file "$u"); now=$(date +%s)
-  if read -r pid until 2>/dev/null <"$f" && [ "$pid" != "$me" ] && ps -p "$pid" >/dev/null 2>&1; then
+  # A lease in the name of process 1 comes from an older ios-sim, and it would never end: it is stale.
+  if read -r pid until 2>/dev/null <"$f" && [ "$pid" != "$me" ] && [ "$pid" -gt 1 ] && ps -p "$pid" >/dev/null 2>&1; then
     # A run that outlasts the lease still holds the simulator.
     if [ "$now" -lt "$until" ] || ! lockf -t 0 "$(run_lock "$u")" true 2>/dev/null; then
       echo "$pid $until"; exit 3
@@ -73,9 +76,9 @@ lease_take() {
   echo "$me $((now + LEASE_SECONDS))" >"$f"
 }
 
-lease_claim() { # udid -> returns when the lease is ours; fails after CLAIM_TIMEOUT
-  local u=$1 me start holder rc waiting=""
-  me=$(owner_pid); start=$(date +%s)
+lease_claim() { # udid [owner] -> returns when the lease is ours; fails after CLAIM_TIMEOUT
+  local u=$1 me=${2:-} start holder rc waiting=""
+  [ -n "$me" ] || me=$(owner_pid); start=$(date +%s)
   while :; do
     rc=0; holder=$(lockf -k -t 30 "$(lease_file "$u").guard" "$0" __lease-take "$u" "$me") || rc=$?
     [ "$rc" -eq 0 ] && return 0
@@ -99,15 +102,16 @@ cmd_release() {
 cmd_run() {
   local kind=$1; shift
   if [ "${1:-}" = "--" ]; then shift; fi
-  local u rc=0; u=$(cmd_udid "$kind")
-  lease_claim "$u"
+  local u me rc=0; u=$(cmd_udid "$kind"); me=$(owner_pid)
+  lease_claim "$u" "$me"
   xcrun simctl bootstatus "$u" -b >/dev/null
   # lockf holds the lock while CMD runs and drops it when CMD exits, so a crashed run leaves no
   # stale lock. It also keeps parallel subagents of one owner from running at the same time.
   SIMULATOR_UDID="$u" lockf -t "$CLAIM_TIMEOUT" "$(run_lock "$u")" "$@" || rc=$?
   # The 10 minutes count from the end of the last run. Do not wait: if another agent took the
   # simulator after CMD ended, it is theirs now.
-  lockf -k -t 30 "$(lease_file "$u").guard" "$0" __lease-take "$u" "$(owner_pid)" >/dev/null 2>&1 || true
+  # The owner found before CMD: once CMD ends, the shell that started a nohup run may be gone.
+  lockf -k -t 30 "$(lease_file "$u").guard" "$0" __lease-take "$u" "$me" >/dev/null 2>&1 || true
   exit "$rc"
 }
 
