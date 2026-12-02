@@ -3,4 +3,6 @@
 # reference and sends the calls through the gateway, so the session never
 # holds the real OAuth token. Plain `claude` stays as it is.
 export CLAUDE_CODE_OAUTH_TOKEN="vakhter://anthropic"
+# Muxify's Reopen resumes a conversation through this script, not plain claude.
+export MUXIFY_AGENT_LAUNCHER=claude-personal
 exec vakhter run -- claude "$@"
