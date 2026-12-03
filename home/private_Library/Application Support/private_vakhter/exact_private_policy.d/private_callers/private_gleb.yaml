@@ -1,0 +1,4 @@
+callers:
+  gleb:
+    kind: human
+    grants: { anthropic: claude-personal, github: work, todoist: you, newrelic: [prod, nonprod], pagerduty: [account, user], atlassian: [jira, confluence], openai: work, harmony: you }

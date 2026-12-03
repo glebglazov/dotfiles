@@ -1,0 +1,30 @@
+{{ if (eq .chezmoi.os "darwin") -}}
+#!/bin/bash
+set -euo pipefail
+
+# Sends the policy source to the vakhter gateway. The gateway applies each
+# removal at once and keeps each addition until `vakhter policy approve`, so
+# this script never waits for a person. chezmoi runs it again when a policy
+# file changes, because the hashes below change the script's text:
+{{ range (glob (printf "%s/private_Library/Application Support/private_vakhter/exact_private_policy.d/**/*.yaml" .chezmoi.sourceDir)) -}}
+# {{ base . }}: {{ include . | sha256sum }}
+{{ end }}
+POLICY_DIR="{{ .chezmoi.homeDir }}/Library/Application Support/vakhter/policy.d"
+SOCKET="/Library/Application Support/vakhter/run/vakhter.sock"
+
+VAKHTER="$(command -v vakhter || true)"
+if [ -z "$VAKHTER" ] && [ -x "{{ .chezmoi.homeDir }}/.local/bin/vakhter" ]; then
+  VAKHTER="{{ .chezmoi.homeDir }}/.local/bin/vakhter"
+fi
+
+if [ -z "$VAKHTER" ]; then
+  echo "vakhter is not installed: policy not staged."
+  exit 0
+fi
+if [ ! -S "$SOCKET" ]; then
+  echo "vakhter gateway socket is missing ($SOCKET): policy not staged."
+  exit 0
+fi
+
+"$VAKHTER" policy stage "$POLICY_DIR"
+{{ end -}}
