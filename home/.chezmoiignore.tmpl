@@ -39,3 +39,10 @@ private/Dev/mixed/obsidian_vaults/glebglazov-*
 {{ if not .remote -}}
 .config/systemd
 {{ end -}}
+
+# The vakhter policy: the owner folder of vakhter differs per system
+{{ if eq .chezmoi.os "darwin" -}}
+.config/vakhter
+{{ else -}}
+Library/Application Support/vakhter
+{{ end -}}

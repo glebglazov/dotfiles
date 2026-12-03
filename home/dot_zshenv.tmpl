@@ -39,7 +39,11 @@ export GITHUB_USER=glebglazov
 {{- if or .work .personal }}
 # Token references, not secrets: the wrappers in ~/.local/bin run gh and the
 # npm tools through vakhter run, which fills them with the gateway token.
+{{- if eq .chezmoi.os "darwin" }}
 export VAKHTER_TOKEN="$(cat "$HOME/Library/Application Support/vakhter/gleb.token" 2>/dev/null)"
+{{- else }}
+export VAKHTER_TOKEN="$(cat "$HOME/.config/vakhter/gleb.token" 2>/dev/null)"
+{{- end }}
 export GH_TOKEN="vakhter://github#work"
 # Not GITHUB_TOKEN: mise sends that one to GitHub for its own calls, and
 # GitHub answers 401 to a token reference. ~/.npmrc reads this name.

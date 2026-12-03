@@ -1,4 +1,4 @@
-{{ if (eq .chezmoi.os "darwin") -}}
+{{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
 #!/bin/bash
 set -euo pipefail
 
@@ -6,16 +6,24 @@ set -euo pipefail
 # removal at once and keeps each addition until `vakhter policy approve`, so
 # this script never waits for a person. chezmoi runs it again when a policy
 # file changes, because the hashes below change the script's text:
-{{ range (glob (printf "%s/private_Library/Application Support/private_vakhter/exact_private_policy.d/**/*.yaml" .chezmoi.sourceDir)) -}}
+{{ range (glob (printf "%s/.chezmoitemplates/vakhter-policy/**/*.yaml" .chezmoi.sourceDir)) -}}
 # {{ base . }}: {{ include . | sha256sum }}
 {{ end }}
+# The rendered gateway.yaml differs per system, so the system is part of the text too: {{ .chezmoi.os }}
+{{ if eq .chezmoi.os "darwin" -}}
 POLICY_DIR="{{ .chezmoi.homeDir }}/Library/Application Support/vakhter/policy.d"
 SOCKET="/Library/Application Support/vakhter/run/vakhter.sock"
+{{- else -}}
+POLICY_DIR="{{ .chezmoi.homeDir }}/.config/vakhter/policy.d"
+SOCKET="/run/vakhter/vakhter.sock"
+{{- end }}
 
 VAKHTER="$(command -v vakhter || true)"
-if [ -z "$VAKHTER" ] && [ -x "{{ .chezmoi.homeDir }}/.local/bin/vakhter" ]; then
-  VAKHTER="{{ .chezmoi.homeDir }}/.local/bin/vakhter"
-fi
+for candidate in "{{ .chezmoi.homeDir }}/.local/bin/vakhter" /usr/local/libexec/vakhter/vakhter; do
+  if [ -z "$VAKHTER" ] && [ -x "$candidate" ]; then
+    VAKHTER="$candidate"
+  fi
+done
 
 if [ -z "$VAKHTER" ]; then
   echo "vakhter is not installed: policy not staged."
