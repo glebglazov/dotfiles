@@ -1,0 +1,8 @@
+callers:
+  coding:
+    kind: agent
+    session_ttl: 8h
+    grants: { anthropic: claude-personal, github: work, todoist: you, newrelic: [prod, nonprod], pagerduty: [account, user], atlassian: [jira, confluence], openai: work, harmony: you }
+    approvals:
+      anthropic/claude-personal: session
+      openai/work: 15m
