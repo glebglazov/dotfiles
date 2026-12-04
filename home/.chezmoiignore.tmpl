@@ -10,6 +10,9 @@
 # ADRs of the private submodule stay in the source
 private/docs
 
+# Python writes bytecode next to a script it imports from the source
+**/__pycache__
+
 # Ignore machine-specific directories
 {{ if not .work -}}
 private/Dev/work
