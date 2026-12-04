@@ -38,7 +38,7 @@ Read two files, in this order:
 - `<vault>/AGENTS.md` — the layout, the One-Way Rule, and the retrieval rules
   you are about to follow. **This file is the authority.** Where it disagrees
   with anything below, it wins.
-- `<vault>/AI/NOTES.md` — Vault Memory: Gleb's shorthand, standing corrections
+- `<vault>/AI/MEMORY.md` — Vault Memory: Gleb's shorthand, standing corrections
   and conventions. No search reaches it, and it often holds the answer itself.
 
 When the question is about the vault's own design rather than its content, also
