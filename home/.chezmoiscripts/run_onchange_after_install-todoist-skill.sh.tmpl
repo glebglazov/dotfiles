@@ -2,13 +2,23 @@
 
 set -eufo pipefail
 
-{{- if lookPath "td" }}
+{{- /* ~/.local/bin/td links to vakhter-wrap, which is on PATH whether or not
+       todoist-cli is installed, so look for the real td past that directory. */}}
+{{- $wrapDir := joinPath .chezmoi.homeDir ".local/bin" }}
+{{- $td := "" }}
+{{- range splitList ":" (env "PATH") }}
+{{-   $candidate := joinPath . "td" }}
+{{-   if and (not $td) (ne . $wrapDir) (stat $candidate) }}
+{{-     $td = $candidate }}
+{{-   end }}
+{{- end }}
+{{- if $td }}
 # The Todoist skill is not a file we author — `td` generates it from the CLI
 # version that is installed, so a stale skill documents commands that no longer
 # exist. This version line changes when brew upgrades the CLI, which is what
 # makes chezmoi run the script again.
 #
-# td version: {{ output "td" "--version" | trim }}
+# td version: {{ output $td "--version" | trim }}
 
 AGENTS_SKILL="{{ .chezmoi.homeDir }}/.agents/skills/todoist-cli/SKILL.md"
 CLAUDE_SKILL="{{ .chezmoi.homeDir }}/.claude/skills/todoist-cli/SKILL.md"
