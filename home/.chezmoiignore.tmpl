@@ -43,6 +43,9 @@ private/Dev/mixed/obsidian_vaults/glebglazov-*
 .config/systemd
 {{ end -}}
 
+# The vakhter policy source in the private submodule; the stubs below render it
+private/vakhter-policy
+
 # The vakhter policy: the owner folder of vakhter differs per system
 {{ if eq .chezmoi.os "darwin" -}}
 .config/vakhter

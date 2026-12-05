@@ -1,7 +1,0 @@
-gateway:
-{{- if eq .chezmoi.os "darwin" }}
-  proofs: [passkey, touch_id]
-{{- else }}
-  # No Touch ID program on Linux: the gateway refuses touch_id there.
-  proofs: [passkey]
-{{- end }}

@@ -6,7 +6,7 @@ set -euo pipefail
 # removal at once and keeps each addition until `vakhter policy approve`, so
 # this script never waits for a person. chezmoi runs it again when a policy
 # file changes, because the hashes below change the script's text:
-{{ range (glob (printf "%s/.chezmoitemplates/vakhter-policy/**/*.yaml" .chezmoi.sourceDir)) -}}
+{{ range (glob (printf "%s/literal_private/vakhter-policy/**/*.yaml" .chezmoi.sourceDir)) -}}
 # {{ base . }}: {{ include . | sha256sum }}
 {{ end }}
 # The rendered gateway.yaml differs per system, so the system is part of the text too: {{ .chezmoi.os }}

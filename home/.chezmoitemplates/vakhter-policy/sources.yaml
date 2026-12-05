@@ -1,3 +1,0 @@
-sources:
-  personal: { kind: 1password, account: my.1password.com, read_by: owner }
-  work: { kind: 1password, account: tripledotstudios.1password.eu, read_by: owner }
