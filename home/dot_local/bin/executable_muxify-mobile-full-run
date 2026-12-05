@@ -1,0 +1,27 @@
+#!/bin/zsh
+# The daily full run of Muxify Mobile: every e2e suite and the tailnet test on
+# the newest origin/master. scripts/full-run.sh in the repository does the run
+# and opens or closes the GitHub issue "Full verify failed on master"; this
+# only gives it what launchd does not.
+#
+# zsh reads ~/.zshenv in every shell, so the run gets PATH (pnpm, ios-sim,
+# gh) and the vakhter token references that gh needs. launchd's PATH has no
+# /usr/sbin, and full-run.sh finds the Metro on port 8081 with lsof from there.
+
+set -u
+export PATH="$PATH:/usr/sbin:/sbin"
+# A run starts tmux servers of its own; a TMUX left from a shell would send
+# them to the user's server.
+unset TMUX TMUX_PANE
+
+repo=$HOME/private/Dev/work/muxify-mobile
+echo "--- $(date '+%Y-%m-%d %H:%M:%S') full run"
+if [[ ! -f $repo/scripts/full-run.sh ]]; then
+  echo "$repo has no scripts/full-run.sh: nothing to run"
+  exit 0
+fi
+bash "$repo/scripts/full-run.sh"
+status=$?
+# 75: a Metro of another checkout holds port 8081, so an agent is at work.
+(( status == 75 )) && echo "skipped: Metro of another checkout on 8081"
+exit $status

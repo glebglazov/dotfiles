@@ -16,6 +16,9 @@ private/docs
 # Ignore machine-specific directories
 {{ if not .work -}}
 private/Dev/work
+# The daily full run of Muxify Mobile, a work project
+.local/bin/muxify-mobile-full-run
+Library/LaunchAgents/com.glebglazov.muxify-mobile-full-run.plist
 {{ end -}}
 
 {{ if not .personal -}}
