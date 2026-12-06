@@ -60,6 +60,11 @@ hints:
   hold_delay: false
 
 keybindings:
+  # cmd+shift+t opens New Window in… for the Active Topic. It takes the key from
+  # move_pane's default, so Move for the Pane is in the palette only. The Browser
+  # keeps cmd+shift+t to reopen the last closed Tab.
+  new_window_in: cmd+shift+t
+  reopen_closed_tab: cmd+shift+t
   # cmd+s and cmd+b stay with Ghostty, which sends cmd+s to tmux (C-b s).
   toggle_sidebar: cmd+shift+s
   toggle_browser: cmd+shift+b
