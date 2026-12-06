@@ -9,7 +9,9 @@ set -euo pipefail
 {{ range (glob (printf "%s/literal_private/vakhter-policy/**/*.yaml" .chezmoi.sourceDir)) -}}
 # {{ base . }}: {{ include . | sha256sum }}
 {{ end }}
-# The rendered gateway.yaml differs per system, so the system is part of the text too: {{ .chezmoi.os }}
+# The policy files are the same on every gateway, so that one signed approval
+# covers them all. The folder and the socket differ per system, so the system
+# is part of the text too: {{ .chezmoi.os }}
 {{ if eq .chezmoi.os "darwin" -}}
 POLICY_DIR="{{ .chezmoi.homeDir }}/Library/Application Support/vakhter/policy.d"
 SOCKET="/Library/Application Support/vakhter/run/vakhter.sock"
