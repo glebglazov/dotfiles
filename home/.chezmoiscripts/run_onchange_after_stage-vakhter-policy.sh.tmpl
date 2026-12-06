@@ -8,6 +8,9 @@ set -euo pipefail
 # file changes, because the hashes below change the script's text:
 {{ range (glob (printf "%s/literal_private/vakhter-policy/**/*.yaml" .chezmoi.sourceDir)) -}}
 # {{ base . }}: {{ include . | sha256sum }}
+{{ end -}}
+{{ range (glob (printf "%s/literal_private/vakhter-policy/**/adapters/*.star" .chezmoi.sourceDir)) -}}
+# {{ base . }}: {{ include . | sha256sum }}
 {{ end }}
 # The policy files are the same on every gateway, so that one signed approval
 # covers them all. The folder and the socket differ per system, so the system
