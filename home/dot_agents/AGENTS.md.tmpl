@@ -135,16 +135,40 @@ If a check really needs another device or OS, make that simulator, delete it
 when you finish, and tell me about it. If `ios-sim` reports a simulator is
 missing, tell me: `ios-sim cleanup` makes it, and I run that myself.
 
-## Implementation
-
-Before you write or change code, run `pop conventions get implementation` and
-follow every line it prints. It resolves to the standard in force for the
-repository you are in — its own, where the team has written one.
-
 ## Git
 
-Before you write a commit, run `pop conventions get commits` and follow every
-line it prints.
+### Commits
+
+Write each commit in the style of the repository. Read the last five commits
+that a person wrote (not a bot or a tool), subjects and bodies, and copy what
+they have in common: prefix, type markers, mood, capitals, length, and if
+there is a body.
+
+- Where the repository uses a ticket key as the prefix (`[SC-1234] <subject>`),
+  use the key of the work. When you do not know the key, use `[DEV]`.
+- The subject is one sentence about the intent of the change, as the user
+  sees it. Leave out implementation detail, unless the work is itself technical.
+- Most commits need only a subject. Add a body only when the reason for the
+  change is not clear from the subject and the diff: two or three sentences
+  about why, wrapped at 72 columns. Do not list files or steps.
+- When the log has no common style, write a short subject that tells the
+  intent, and say so.
+
+### Pull requests and merges
+
+- One PR does one thing. If the work does two things, make two PRs, and I
+  merge them one after the other.
+- When I ask you to merge a PR, squash and merge it: the whole PR becomes one
+  commit. Make the squash commit's subject and body follow the commit rules
+  above, not the default list of the PR's commits.
+- The PR title follows the commit rules too, because it becomes the subject of
+  the squash commit.
+- Before you merge, make sure the checks pass. If a check fails or is still
+  running, tell me and do not merge.
+- Do not force-push to the default branch, and do not rewrite history that is
+  already pushed to a shared branch, unless I ask.
+
+### Branches
 
 Never create a branch unless I ask for one. Work on the branch that is already
 checked out, even if it is the default branch. If you think the change belongs on
