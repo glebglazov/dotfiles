@@ -1,0 +1,19 @@
+{{ if and (eq .chezmoi.os "darwin") .work (index . "muxifyNightly") -}}
+#!/bin/bash
+set -euo pipefail
+
+# plist hash: {{ include "private_Library/LaunchAgents/com.glebglazov.muxify-full-run.plist" | sha256sum }}
+
+PLIST="$HOME/Library/LaunchAgents/com.glebglazov.muxify-full-run.plist"
+DOMAIN="gui/$(id -u)"
+
+# launchd opens the log before the job starts, so its folder must exist.
+mkdir -p "$HOME/.local/state/muxify/full-run"
+
+# bootout removes the old definition; launchd keeps serving the loaded copy
+# until then, so a changed time would otherwise never take effect.
+launchctl bootout "$DOMAIN/com.glebglazov.muxify-full-run" 2>/dev/null || true
+launchctl bootstrap "$DOMAIN" "$PLIST"
+
+echo "Muxify full-run agent loaded (daily at 02:30)"
+{{ end -}}

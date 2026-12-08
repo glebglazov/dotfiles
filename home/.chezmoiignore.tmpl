@@ -16,9 +16,14 @@ private/docs
 # Ignore machine-specific directories
 {{ if not .work -}}
 private/Dev/work
-# The daily full run of Muxify Mobile, a work project
-.local/bin/muxify-mobile-full-run
+{{ end -}}
+
+# The full e2e runs of Muxify and Muxify Mobile (make full-run): launchd starts
+# them each night on the work Mac only, so two machines never write the same
+# GitHub issues, and only when muxifyNightly is true.
+{{ if not (and .work (eq .chezmoi.os "darwin") (index . "muxifyNightly")) -}}
 Library/LaunchAgents/com.glebglazov.muxify-mobile-full-run.plist
+Library/LaunchAgents/com.glebglazov.muxify-full-run.plist
 {{ end -}}
 
 {{ if not .personal -}}

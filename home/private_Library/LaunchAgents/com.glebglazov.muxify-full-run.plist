@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.glebglazov.muxify-full-run</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>-c</string>
+        <string>cd /Users/glebglazov/private/Dev/personal/muxify &amp;&amp; make full-run</string>
+    </array>
+
+    <!-- Opt-in (muxifyNightly in chezmoi.toml). At 02:30, an hour before the
+         Muxify Mobile full run, so the perf suites run on an idle Mac. A Mac
+         asleep at this time runs it when it wakes. -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>2</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/glebglazov/.local/state/muxify/full-run/launchd.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/glebglazov/.local/state/muxify/full-run/launchd.log</string>
+</dict>
+</plist>

@@ -7,11 +7,14 @@
 
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/glebglazov/.local/bin/muxify-mobile-full-run</string>
+        <string>/bin/zsh</string>
+        <string>-c</string>
+        <string>cd /Users/glebglazov/private/Dev/personal/muxify-mobile &amp;&amp; make full-run</string>
     </array>
 
-    <!-- At night, when the simulator and port 8081 are free. A Mac asleep at
-         this time runs it when it wakes. -->
+    <!-- Opt-in (muxifyNightly in chezmoi.toml). At night. The run waits until about 07:00 for port 8081 and the
+         simulators when an agent is at work. A Mac asleep at this time runs
+         it when it wakes. -->
     <key>StartCalendarInterval</key>
     <dict>
         <key>Hour</key>
