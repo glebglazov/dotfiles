@@ -28,7 +28,6 @@ tcp_server = true
 ignore_status_from = ["tmux-global"]
 topic_agents = [
     { type = "truncate", set_if = "empty" },
-    { type = "agent", command = "ollama:gemma4:e4b", set_if = "empty_or_seed", timeout = 60 }
 ]
 
 [[worktree.commands]]
