@@ -1,8 +1,9 @@
 #!/bin/zsh
-# Claude Code on my personal subscription. vakhter run fills the token
-# reference and sends the calls through the gateway, so the session never
-# holds the real OAuth token. Plain `claude` stays as it is.
+# Claude Code on my personal subscription. The agent-bin launcher of claude
+# sees the token reference and runs Claude Code through vakhter run, so its
+# model calls go through the gateway as the session's coding token, and the
+# session never holds the real OAuth token. Plain `claude` stays as it is.
 export CLAUDE_CODE_OAUTH_TOKEN="vakhter://anthropic"
 # Muxify's Reopen resumes a conversation through this script, not plain claude.
 export MUXIFY_AGENT_LAUNCHER=claude-personal
-exec vakhter run -- claude "$@"
+exec "$HOME/.local/agent-bin/claude" "$@"

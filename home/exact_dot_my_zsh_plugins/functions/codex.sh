@@ -3,5 +3,5 @@ function codex {
         pop-status clear codex
     fi
 
-    "$HOME/.local/bin/codex" "$@"
+    "$HOME/.local/agent-bin/codex" "$@"
 }

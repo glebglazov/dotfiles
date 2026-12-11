@@ -1,0 +1,29 @@
+#!/bin/zsh
+# Starts the coding agent harness this link is named for (claude, codex,
+# opencode, pi) as an agent session of vakhter: every command it starts gets
+# the caller coding's token, and not mine. The session is new for each start.
+# The harness gets no VAKHTER_TOKEN: vakhter run gets the session's token when
+# a command needs one, so the agent cannot read my token from its env.
+tool=${0:t}
+here=${0:A:h}
+real=
+for dir in "${path[@]}"; do
+    [[ ${dir:A} == $here ]] && continue
+    if [[ -x $dir/$tool && ! -d $dir/$tool ]]; then
+        real=$dir/$tool
+        break
+    fi
+done
+if [[ -z $real ]]; then
+    print -u2 "$tool: no $tool executable found"
+    exit 127
+fi
+uuid=$(uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid)
+export VAKHTER_SESSION="$tool-${(L)uuid}"
+unset VAKHTER_TOKEN
+# claude-personal gives Claude Code a token reference for its own model
+# calls; those calls then go through the gateway with the session's token.
+if [[ $tool == claude && $CLAUDE_CODE_OAUTH_TOKEN == vakhter://* ]]; then
+    exec vakhter run -- "$real" "$@"
+fi
+exec "$real" "$@"

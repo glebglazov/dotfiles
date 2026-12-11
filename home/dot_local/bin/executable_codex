@@ -2,6 +2,8 @@
 
 for codex_dir in "${path[@]}"; do
     codex_bin="${codex_dir:-.}/codex"
+    # Skip agent-bin: its codex is the launcher that started this script.
+    [[ ${codex_dir:A} == $HOME/.local/agent-bin ]] && continue
     if [[ -x "$codex_bin" && ! -d "$codex_bin" && ! "$codex_bin" -ef "$0" ]]; then
         export NO_COLOR=1
         exec "$codex_bin" --no-daemon "$@"

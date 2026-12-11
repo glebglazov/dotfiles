@@ -11,6 +11,9 @@ export PATH="$HOME/.local/share/mise/shims:/home/linuxbrew/.linuxbrew/bin:/home/
 # ~/.local/bin precedes the shims, so its wrappers, such as gh, run in every
 # shell and not only where a zsh function of the same name loads.
 export PATH="$HOME/.local/bin:$PATH"
+# ~/.local/agent-bin precedes it, so claude, codex, opencode and pi start as
+# vakhter agent sessions however they are started.
+export PATH="$HOME/.local/agent-bin:$PATH"
 
 {{ if eq .chezmoi.os "darwin" -}}
 export BREW_PREFIX=/opt/homebrew/opt
@@ -39,11 +42,17 @@ export GITHUB_USER=glebglazov
 {{- if or .work .personal }}
 # Token references, not secrets: the wrappers in ~/.local/bin run gh and the
 # npm tools through vakhter run, which fills them with the gateway token.
+# An agent's shells get no VAKHTER_TOKEN: vakhter run gives them the token of
+# their agent session (VAKHTER_SESSION, or Claude Code's own session).
+if [[ -n $VAKHTER_SESSION || $CLAUDECODE == 1 ]]; then
+unset VAKHTER_TOKEN
+else
 {{- if eq .chezmoi.os "darwin" }}
 export VAKHTER_TOKEN="$(cat "$HOME/Library/Application Support/vakhter/gleb.token" 2>/dev/null)"
 {{- else }}
 export VAKHTER_TOKEN="$(cat "$HOME/.config/vakhter/gleb.token" 2>/dev/null)"
 {{- end }}
+fi
 export GH_TOKEN="vakhter://github#work"
 # Not GITHUB_TOKEN: mise sends that one to GitHub for its own calls, and
 # GitHub answers 401 to a token reference. ~/.npmrc reads this name.

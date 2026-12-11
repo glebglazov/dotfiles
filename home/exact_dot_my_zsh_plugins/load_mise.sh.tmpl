@@ -4,7 +4,7 @@ eval "$(mise activate zsh)"
 # through vakhter run in this shell too. mise puts its tool folders first on
 # each prompt and cd, so this hook runs after mise's and moves it back.
 _local_bin_first() {
-    path=("$HOME/.local/bin" ${path:#$HOME/.local/bin})
+    path=("$HOME/.local/agent-bin" "$HOME/.local/bin" ${path:#$HOME/.local/(agent-bin|bin)})
 }
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _local_bin_first
