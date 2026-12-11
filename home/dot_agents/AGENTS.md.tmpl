@@ -212,6 +212,13 @@ A comment explains one of two things, chosen by where it sits:
   Explain what actually happens when this runs.
 
 Be brief. If neither direction applies, write no comment.
+
+### Code for me to run
+
+When your reply gives me code to run (a command, a script, a query), put it
+in a fenced code block, even when it is one line. Most tools let me copy a
+fenced block in one move, but inline code I must select by hand. Give each
+part that I run separately its own block.
 {{- /* Private instructions come from the private submodule, so this public file only names it. */}}
 {{- $private := joinPath .chezmoi.sourceDir "literal_private/dot_agents/AGENTS.md" }}
 {{- if stat $private }}
