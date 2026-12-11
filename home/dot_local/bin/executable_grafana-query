@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# Runs a read-only query on a Grafana data source and prints the result, so an
+# agent can read metrics, logs and SQL sources through Grafana without a
+# console or an MCP server.
+#
+# Usage:
+#   grafana-query sources                                  uid, name, type of each data source
+#   grafana-query dashboards [<search text>]               uid, title, folder of each dashboard
+#   grafana-query [options] <datasource_uid> "<query>"     run a query
+#   grafana-query [options] <datasource_uid> -f <file>     run the query in a file
+#
+# Options:
+#   --from <time>   start, Grafana syntax: now-1h (default), now-7d, epoch ms
+#   --to <time>     end, default now
+#   --instant       Prometheus: one value per series at --to, not a range
+#   --json          print the raw data frames, not TSV
+#
+# The query is PromQL or LogQL for a prometheus or loki source, SQL for a SQL
+# source, and a JSON object of the query fields for any other type. Output is
+# TSV: one table for each data frame, with its name or labels on a "#" line.
+set -euo pipefail
+
+: "${GRAFANA_URL:=https://grafana.tripledotapi.com}"
+: "${GRAFANA_TOKEN:=vakhter://grafana}"
+
+# The token is a vakhter token reference: the script runs again under vakhter
+# run, which fills it with the gateway token and sends the calls through the
+# tool gateway. The gateway puts the service account token in.
+if [[ $GRAFANA_TOKEN == vakhter://* ]]; then
+  if [[ -n ${GRAFANA_QUERY_IN_VAKHTER:-} ]]; then
+    echo "grafana-query: vakhter run did not fill GRAFANA_TOKEN" >&2
+    exit 1
+  fi
+  export GRAFANA_TOKEN GRAFANA_QUERY_IN_VAKHTER=1
+  exec vakhter run -- "$0" "$@"
+fi
+
+usage() {
+  sed -n '6,17p' "$0" | sed 's/^# \{0,1\}//' >&2
+  exit 2
+}
+
+# The token goes in through a file descriptor, not argv, so `ps` never shows it.
+# Anything but a 2xx stops the script, with the start of Grafana's answer.
+api() {
+  local path=$1 output code
+  shift
+  if ! output=$(curl --silent --show-error --connect-timeout 10 --max-time 120 --write-out '\n%{http_code}' \
+    --header @<(printf 'Authorization: Bearer %s\n' "$GRAFANA_TOKEN") \
+    --header 'Content-Type: application/json' \
+    "$@" "${GRAFANA_URL%/}/api/$path"); then
+    echo "grafana-query: could not reach Grafana" >&2
+    exit 1
+  fi
+  code=${output##*$'\n'}
+  output=${output%$'\n'*}
+  if [[ $code != 2* ]]; then
+    echo "grafana-query: HTTP $code from /api/$path" >&2
+    [[ $code == 401 ]] && echo "grafana-query: the token was refused; is the vakhter tool grafana approved?" >&2
+    [[ -n $output ]] && head -c 800 <<<"$output" >&2
+    exit 1
+  fi
+  printf '%s\n' "$output"
+}
+
+# A seat belt only: the data source's DB user is what really keeps it read-only.
+assert_read_only_sql() {
+  local first
+  first=$(printf '%s\n' "$1" |
+    sed -e 's/--.*$//' -e 's/#.*$//' |
+    tr '\n' ' ' |
+    sed -E 's#/\*([^*]|\*+[^*/])*\*+/##g; s/^[[:space:](]+//' |
+    awk '{ print tolower($1) }')
+  case $first in
+    select | with | show | explain | describe | desc) ;;
+    *)
+      echo "grafana-query: only SELECT, WITH, SHOW, EXPLAIN and DESCRIBE are allowed (got '${first:-empty}')" >&2
+      exit 2
+      ;;
+  esac
+}
+
+# Each data frame is columns (schema.fields) of values (data.values). TSV turns
+# it into rows, and a time field in epoch ms into ISO 8601 UTC.
+print_frames() {
+  if [[ $json == 1 ]]; then
+    jq '.results.A.frames'
+    return
+  fi
+  jq -r '
+    .results.A.frames[]
+    | . as $f
+    | ($f.schema.fields) as $fields
+    | ($f.data.values // []) as $cols
+    # A Loki log frame also has tsNs, labelTypes and id; a reader wants the
+    # time, the line, then the labels of the stream as key=value.
+    | ([$fields[].name] | index("Line")) as $line
+    | (if $line == null then [range(0; $fields | length)]
+       else [[$fields[].name] | index("Time", "Line", "labels") | select(. != null)] end) as $order
+    | (if ($f.schema.name // "") != "" then "# \($f.schema.name)"
+       elif ([$fields[].labels // empty] | add // {}) != {} then
+         "# " + ([$fields[].labels // empty] | add | to_entries | map("\(.key)=\(.value)") | join(" "))
+       else empty end),
+      ([$order[] as $j | $fields[$j].name] | @tsv),
+      (range(0; ($cols[0] // []) | length) as $i
+        | [$order[] as $j
+            | $cols[$j][$i] as $v
+            | if $fields[$j].type == "time" and ($v | type) == "number" then ($v / 1000 | todate)
+              elif $line != null and ($v | type) == "object" then ($v | to_entries | map("\(.key)=\(.value)") | join(" "))
+              elif ($v | type) == "object" or ($v | type) == "array" then ($v | tojson)
+              else $v end]
+        | @tsv),
+      ""'
+}
+
+json=0 instant=0 from=now-1h to=now
+while [[ ${1:-} == --* ]]; do
+  case $1 in
+    --json) json=1 ;;
+    --instant) instant=1 ;;
+    --from) from=${2:?grafana-query: --from needs a time}; shift ;;
+    --to) to=${2:?grafana-query: --to needs a time}; shift ;;
+    --help) usage ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+case ${1:-} in
+  sources)
+    api datasources | jq -r '.[] | [.uid, .name, .type] | @tsv'
+    exit 0
+    ;;
+  dashboards)
+    api "search?type=dash-db&limit=500&query=$(jq -rn --arg q "${2:-}" '$q | @uri')" |
+      jq -r '.[] | [.uid, .title, (.folderTitle // "General")] | @tsv'
+    exit 0
+    ;;
+  '' | -h) usage ;;
+esac
+
+uid=$1
+[[ $uid =~ ^[A-Za-z0-9_-]+$ ]] || usage
+case ${2:-} in
+  -f) query=$(cat "${3:?grafana-query: -f needs a file}") ;;
+  '') usage ;;
+  *) query=$2 ;;
+esac
+
+type=$(api "datasources/uid/$uid" | jq -r '.type')
+case $type in
+  prometheus | loki)
+    fields=$(jq -n --arg e "$query" --argjson i "$instant" \
+      '{expr: $e} + (if $i == 1 then {instant: true, range: false} else {instant: false, range: true} end)')
+    ;;
+  mysql | postgres | grafana-postgresql-datasource | mssql | grafana-clickhouse-datasource | vertamedia-clickhouse-datasource)
+    assert_read_only_sql "$query"
+    fields=$(jq -n --arg q "$query" '{rawSql: $q, format: "table"}')
+    ;;
+  *)
+    if ! fields=$(jq -ce 'select(type == "object")' <<<"$query" 2>/dev/null); then
+      echo "grafana-query: a $type source takes its query as a JSON object of the query fields" >&2
+      exit 2
+    fi
+    ;;
+esac
+
+body=$(jq -n --arg uid "$uid" --arg type "$type" --arg from "$from" --arg to "$to" --argjson f "$fields" \
+  '{from: $from, to: $to, queries: [{refId: "A", datasource: {uid: $uid, type: $type}, maxDataPoints: 1000, intervalMs: 60000} + $f]}')
+response=$(api ds/query --request POST --data "$body")
+
+error=$(jq -r '.results.A.error // empty' <<<"$response")
+if [[ -n $error ]]; then
+  echo "grafana-query: $error" >&2
+  exit 1
+fi
+print_frames <<<"$response"

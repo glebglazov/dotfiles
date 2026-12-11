@@ -12,22 +12,20 @@
 # The AWS Verified Access Connectivity Client must be connected.
 set -euo pipefail
 
-: "${REDASH_URL:=op://Private/Redash/url}"
-: "${REDASH_API_KEY:=op://Private/Redash/password}"
-# Redash's public host name answers API calls with a Google login. The Verified
-# Access TCP endpoint reaches Redash through the Connectivity Client instead; its
-# host comes from the private env vars.
-: "${REDASH_ENDPOINT:?redash-query: set REDASH_ENDPOINT to the Verified Access TCP endpoint host of Redash}"
+: "${REDASH_URL:=https://redash.tripledotapi.com}"
+: "${REDASH_API_KEY:=vakhter://redash}"
 
-# Callers get a working command with no setup: the defaults above are
-# 1Password references, so the script re-runs itself once under op-cache.
-if [[ $REDASH_URL == op://* || $REDASH_API_KEY == op://* ]]; then
-  if [[ -n ${REDASH_QUERY_RESOLVING:-} ]]; then
-    echo "redash-query: op-cache did not resolve REDASH_URL / REDASH_API_KEY" >&2
+# The key is a vakhter token reference: the script runs again under vakhter
+# run, which fills it with the gateway token and sends the calls through the
+# tool gateway. The gateway puts the Redash key in, and connects to Redash
+# through the Verified Access endpoint that the policy names.
+if [[ $REDASH_API_KEY == vakhter://* ]]; then
+  if [[ -n ${REDASH_QUERY_IN_VAKHTER:-} ]]; then
+    echo "redash-query: vakhter run did not fill REDASH_API_KEY" >&2
     exit 1
   fi
-  export REDASH_URL REDASH_API_KEY REDASH_QUERY_RESOLVING=1
-  exec op-cache run -- "$0" "$@"
+  export REDASH_API_KEY REDASH_QUERY_IN_VAKHTER=1
+  exec vakhter run -- "$0" "$@"
 fi
 
 usage() {
@@ -36,15 +34,12 @@ usage() {
 }
 
 # The key goes in through a file descriptor, not argv, so `ps` never shows it.
-# --connect-to sends the request to REDASH_ENDPOINT but keeps REDASH_URL's host
-# name for TLS, which matches the *.tripledotapi.com certificate.
 # Anything but a 2xx stops the script: a login redirect is a 303 with no body,
 # which would otherwise read as an empty result.
 api() {
   local path=$1 output code
   shift
   if ! output=$(curl --silent --show-error --connect-timeout 10 --max-time 60 --write-out '\n%{http_code}' \
-    --connect-to "::$REDASH_ENDPOINT:" \
     --header @<(printf 'Authorization: Key %s\n' "$REDASH_API_KEY") \
     --header 'Content-Type: application/json' \
     "$@" "${REDASH_URL%/}/api/$path"); then
@@ -56,6 +51,7 @@ api() {
   if [[ $code != 2* ]]; then
     echo "redash-query: HTTP $code from /api/$path" >&2
     [[ $code == 30* ]] && echo "redash-query: redirected to a login page; the API key did not reach Redash" >&2
+    [[ $code == 502 ]] && echo "redash-query: the gateway could not reach Redash; is the Connectivity Client connected?" >&2
     [[ -n $output ]] && head -c 500 <<<"$output" >&2
     exit 1
   fi
