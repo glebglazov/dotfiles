@@ -170,9 +170,34 @@ there is a body.
 
 ### Branches
 
-Never create a branch unless I ask for one. Work on the branch that is already
-checked out, even if it is the default branch. If you think the change belongs on
-its own branch, say so and let me decide — do not switch or create anything first.
+Make a new branch only for a task worktree (below), or when I ask for one.
+Otherwise work on the branch that is already checked out, even if it is the
+default branch. Never switch branches in my main checkout. If you think the
+change belongs on its own branch, say so and let me decide.
+
+### Worktrees
+
+When a task will end in a PR, do it in its own worktree on a new branch, so
+my main checkout does not change. In a Muxify Pane, use
+`muxify topic add-session <repo> --worktree`. Otherwise use
+`git worktree add`. If you already work in a worktree made for this task, use
+it. A task that does not end in a PR stays in the current checkout.
+
+## Clean up what you made
+
+My disk space is short. Before you finish, remove everything you made only
+for the task:
+
+- The worktree and its branch, when its PR is merged or when I drop the work.
+  First make sure the worktree has no uncommitted changes, and that its PR is
+  merged or its HEAD is on the remote. Move your shell out of the worktree before you remove it. In
+  Muxify, `muxify topic settle --remove-worktrees` on your own Topic does
+  this, and you need not ask me first.
+- Build output, caches, and the files you made in `/tmp`.
+- Simulators, containers and servers you started.
+
+Keep a worktree that has open work, and tell me why you kept it. Remove only
+what you made in this session.
 
 ## Opinions
 
