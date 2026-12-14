@@ -20,11 +20,10 @@ sessions:
 browser:
   history: true
 
-# No Session name or Window selector in the header, for now. tmux's status
-# line shows them.
+# On the Board with the Sidebar rail, the header shows the Active Topic's Windows.
 ui:
   status_line:
-    enabled: false
+    enabled: true
   # A short line on the top edge of the Terminal or the Browser, whichever
   # has Focus.
   focus_marker: true
@@ -34,7 +33,6 @@ ui:
 sidebar:
   # Only the Board view: no Sessions view, and no mode switch on the rail.
   sessions: false
-  tag_placement: corner
   # Only Window rows, in Topics and Sessions mode.
   panes: false
   # No Agents section, in Topics and Sessions mode.
@@ -45,13 +43,6 @@ sidebar:
       left: '#{symbol:macwindow}'
       title: '#{window_index}:#{window_name}'
       summary: ''
-
-topics:
-  tags:
-    personal:
-      color: {light: '#5E8C6A', dark: '#7FA88A'}
-    work:
-      color: {light: '#5B7A99', dark: '#8AA4BF'}
 
 # A visit to a Window or Topic does not clear Unread; Mark Read does.
 notifications:
@@ -116,7 +107,7 @@ command_palettes:
     tiebreak: [open, visit, length]
     # No Worktrees, and no Sessions in Topics: you reach those through their
     # Topic. The kinds of the other Sources stay, for when their buttons are on.
-    show: [topic, settled, session, session-path, window, agent, command, tag]
+    show: [topic, settled, session, session-path, window, agent, command]
 
 # Logs CPU, freezes and Bursts to ~/Library/Logs/Muxify/. Off by default.
 diagnostics:
