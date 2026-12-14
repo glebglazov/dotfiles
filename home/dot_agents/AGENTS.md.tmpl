@@ -165,6 +165,21 @@ there is a body.
   the squash commit.
 - Before you merge, make sure the checks pass. If a check fails or is still
   running, tell me and do not merge.
+- A PR is structural or behavioural, never both. A structural change is a
+  tidying, such as a refactor, a rename or a move. It changes how the code
+  is built and keeps what the code does. A behavioural change, such as a
+  feature or a fix, changes what the code does. When the kind is not
+  clear, the change is behavioural.
+- Before you start a PR, decide its kind and tell me.
+- When a tidying makes the behavioural change easier, make the structural PR
+  first. Start the behavioural PR from the default branch after I merge the
+  structural one.
+- When you find a tidying during behavioural work, write it down and keep
+  the behavioural PR as it is. Propose the tidying as its own PR after I
+  merge the behavioural one.
+- In a structural PR, the test assertions stay the same, and the tests pass
+  before and after. A test file changes only to follow a rename or a move.
+  If an assertion must change, the change is behavioural.
 - Do not force-push to the default branch, and do not rewrite history that is
   already pushed to a shared branch, unless I ask.
 

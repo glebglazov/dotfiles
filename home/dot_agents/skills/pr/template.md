@@ -1,5 +1,5 @@
 **Debrief:** <url>
-🚪 <door> · 💥 <blast radius> · 🔒 <security> · 🔬 <verification>[ · ⚠️ <high-risk item>][ · ↩️ reversible]
+<🧱 structural | 🎯 behavioural> · 🚪 <door> · 💥 <blast radius> · 🔒 <security> · 🔬 <verification>[ · ⚠️ <high-risk item>][ · ↩️ reversible]
 [↩️ <how to undo it, and what does not come back>]
 **Merge:** <✅ rather safe | 👀 look first: <reason>>
 

@@ -65,9 +65,14 @@ translated quotations. Preserve code, commands and identifiers exactly.
 The **merge assessment** says whether the change is rather safe to merge. The
 change is the commits from the merge base with the default branch to `HEAD`:
 what becomes the PR, whether or not the PR exists yet. Uncommitted work is not
-part of it. It has six axes and a verdict. Fill each axis from the **merge signals**, the JSON of
+part of it. It has seven axes and a verdict. Fill each axis from the **merge signals**, the JSON of
 `scripts/merge-signals`, first, and judge only what the signals cannot give.
 
+- 🧱 **Kind:** `🧱 structural` or `🎯 behavioural`, as the global
+  `AGENTS.md` defines them. Red when the change is both: a structural change
+  whose test assertions changed, or a behavioural change with a tidying that
+  the behaviour does not need. For a structural change, verification is the
+  tests that pass before and after with the same assertions.
 - 🚪 **Door:** `one-way` or `two-way`. You can walk back through a two-way
   door, but not a one-way door. Destructive actions and hard-to-reverse
   decisions are one-way.

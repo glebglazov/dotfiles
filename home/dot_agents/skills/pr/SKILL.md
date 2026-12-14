@@ -56,7 +56,7 @@ part in view has one line per check, and the record has the output.
 
 The axes line and the **Merge:** line show the merge assessment of the
 change, by the `debrief` skill's Merge assessment rules
-(`../debrief/SKILL.md`): 🚪 door, 💥 blast radius, 🔒 security,
+(`../debrief/SKILL.md`): 🧱 or 🎯 kind, 🚪 door, 💥 blast radius, 🔒 security,
 🔬 verification, ⚠️ high-risk item, ↩️ reversible, and the verdict. Copy
 the verdict word for word.
 
@@ -64,19 +64,26 @@ Colour each value with GitHub math: green for the safe value, red for a value
 that raises the risk, and red for the ⚠️ part:
 
 ```
-🚪 $\color{green}\textsf{two-way}$ · 💥 $\color{red}\textsf{large}$ · 🔒 $\color{green}\textsf{none}$ · 🔬 $\color{green}\textsf{verified}$
+🎯 $\color{green}\textsf{behavioural}$ · 🚪 $\color{green}\textsf{two-way}$ · 💥 $\color{red}\textsf{large}$ · 🔒 $\color{green}\textsf{none}$ · 🔬 $\color{green}\textsf{verified}$
 ```
 
 When a revert undoes all of the change, end the axes line with a green
 `↩️ reversible`:
 
 ```
-🚪 $\color{green}\textsf{two-way}$ · 💥 $\color{green}\textsf{layout}$ · 🔒 $\color{green}\textsf{none}$ · 🔬 $\color{green}\textsf{verified}$ · ↩️ $\color{green}\textsf{reversible}$
+🧱 $\color{green}\textsf{structural}$ · 🚪 $\color{green}\textsf{two-way}$ · 💥 $\color{green}\textsf{layout}$ · 🔒 $\color{green}\textsf{none}$ · 🔬 $\color{green}\textsf{verified}$ · ↩️ $\color{green}\textsf{reversible}$
 ```
 
 Otherwise, put a ↩️ line under the axes line. It says how to undo the change,
 and what does not come back after it. List the verdict's other reasons in
 "What is left".
+
+## Kind
+
+A structural PR starts "What changed" with "No behaviour changes." Its
+Evidence names the tests that pass before and after, and says that their
+assertions stayed the same. When the work found a tidying that it left for
+later, "What is left" lists it as the next PR.
 
 ## Decisions
 
