@@ -32,6 +32,8 @@ ui:
   focus_marker_opacity: {light: 0.85, dark: 0.75}
 
 sidebar:
+  # Only the Board view: no Sessions view, and no mode switch on the rail.
+  sessions: false
   tag_placement: corner
   # Only Window rows, in Topics and Sessions mode.
   panes: false
