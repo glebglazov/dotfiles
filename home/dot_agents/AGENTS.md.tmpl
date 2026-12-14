@@ -190,6 +190,24 @@ for the task:
 
 - The worktree and its branch, when its PR is merged or when I drop the work.
   First make sure the worktree has no uncommitted changes, and that its PR is
+## Topic names
+
+A Topic is one stream of work: a Muxify Topic, or a session or thread that
+an agent tool names. When you name a Topic, or rename it with
+`muxify topic rename`, use this form:
+
+`<Project> <Feature>: <the work>`
+
+- `<Project>` is the project or the repository.
+- `<Feature>` is the part of the project that the work changes. Leave it out
+  when the work has no single feature.
+- `<the work>` tells what we do: a proposal, a fix, a review, a migration.
+  Write it in sentence case.
+
+Examples: `Muxify Mobile Chat View: Durable drafts proposal`,
+`Muxify Desktop: Flakes starting with #247`,
+`GS: NewRelic usage review`.
+
   merged or its HEAD is on the remote. Move your shell out of the worktree before you remove it. In
   Muxify, `muxify topic settle --remove-worktrees` on your own Topic does
   this, and you need not ask me first.
