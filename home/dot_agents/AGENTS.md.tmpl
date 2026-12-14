@@ -165,13 +165,6 @@ there is a body.
 
 - One PR does one thing. If the work does two things, make two PRs, and I
   merge them one after the other.
-- When I ask you to merge a PR, squash and merge it: the whole PR becomes one
-  commit. Make the squash commit's subject and body follow the commit rules
-  above, not the default list of the PR's commits.
-- The PR title follows the commit rules too, because it becomes the subject of
-  the squash commit.
-- Before you merge, make sure the checks pass. If a check fails or is still
-  running, tell me and do not merge.
 - A PR is structural or behavioural, never both. A structural change is a
   tidying, such as a refactor, a rename or a move. It changes how the code
   is built and keeps what the code does. A behavioural change, such as a
@@ -187,6 +180,13 @@ there is a body.
 - In a structural PR, the test assertions stay the same, and the tests pass
   before and after. A test file changes only to follow a rename or a move.
   If an assertion must change, the change is behavioural.
+- When I ask you to merge a PR, squash and merge it: the whole PR becomes one
+  commit. Make the squash commit's subject and body follow the commit rules
+  above, not the default list of the PR's commits.
+- The PR title follows the commit rules too, because it becomes the subject of
+  the squash commit.
+- Before you merge, make sure the checks pass. If a check fails or is still
+  running, tell me and do not merge.
 - Do not force-push to the default branch, and do not rewrite history that is
   already pushed to a shared branch, unless I ask.
 
@@ -205,13 +205,6 @@ my main checkout does not change. In a Muxify Pane, use
 `git worktree add`. If you already work in a worktree made for this task, use
 it. A task that does not end in a PR stays in the current checkout.
 
-## Clean up what you made
-
-My disk space is short. Before you finish, remove everything you made only
-for the task:
-
-- The worktree and its branch, when its PR is merged or when I drop the work.
-  First make sure the worktree has no uncommitted changes, and that its PR is
 ## Topic names
 
 A Topic is one stream of work: a Muxify Topic, or a session or thread that
@@ -230,6 +223,13 @@ Examples: `Muxify Mobile Chat View: Durable drafts proposal`,
 `Muxify Desktop: Flakes starting with #247`,
 `GS: NewRelic usage review`.
 
+## Clean up what you made
+
+My disk space is short. Before you finish, remove everything you made only
+for the task:
+
+- The worktree and its branch, when its PR is merged or when I drop the work.
+  First make sure the worktree has no uncommitted changes, and that its PR is
   merged or its HEAD is on the remote. Move your shell out of the worktree before you remove it. In
   Muxify, `muxify topic settle --remove-worktrees` on your own Topic does
   this, and you need not ask me first.
