@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Print the merge policy (ask, when-safe or direct) of the repository at a path.
+
+Usage: merge-policy [<path>]
+
+The repository is named by the GitHub owner/name of its `origin` remote, so
+every clone and worktree of it gets the same policy from
+~/.agents/merge-policy.toml. A repository not in the file gets the default.
+"""
+import os
+import re
+import subprocess
+import sys
+import tomllib
+
+POLICY_FILE = os.environ.get("MERGE_POLICY_FILE", os.path.expanduser("~/.agents/merge-policy.toml"))
+VALUES = {"ask", "when-safe", "direct"}
+
+
+def repo_slug(path):
+    """Return "owner/name" of the origin remote, or None outside a GitHub repository."""
+    r = subprocess.run(["git", "-C", path, "remote", "get-url", "origin"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$", r.stdout.strip())
+    return m.group(1) if m else None
+
+
+def policy_for(path):
+    with open(POLICY_FILE, "rb") as f:
+        cfg = tomllib.load(f)
+    slug = repo_slug(path)
+    value = cfg.get("repos", {}).get(slug, cfg.get("default", "ask")) if slug else cfg.get("default", "ask")
+    if value not in VALUES:
+        raise SystemExit(f"merge-policy: unknown value {value!r} for {slug} in {POLICY_FILE}")
+    return value
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print(__doc__.strip())
+        sys.exit(0)
+    print(policy_for(sys.argv[1] if len(sys.argv) > 1 else "."))

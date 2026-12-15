@@ -99,8 +99,9 @@ I keep work I want to do later on a project as Tasks in my Obsidian vault,
 - A Task with `planning: done` is a Planned Task: its `## Plan` section has
   the decisions that shape the work, and its artifacts. When I ask you to
   start it, build from the Plan and do not ask its decisions again. Settle
-  the small open questions it lists with me during the work. A Task with
-  `planning: needed` gets a planning session first.
+  the small open questions it lists with your recommendation, as the
+  Definition of done says. A Task with `planning: needed` gets a planning
+  session first.
 - When a planning session with me settles the decisions that shape a Task, write its
   `## Plan` and set `planning: done`, as `System/docs/tasks.md` says.
 
@@ -142,6 +143,51 @@ If a check really needs another device or OS, make that simulator, delete it
 when you finish, and tell me about it. If `ios-sim` reports a simulator is
 missing, tell me: `ios-sim cleanup` makes it, and I run that myself.
 
+## Definition of done
+
+When I ask you to implement, build or fix something, or to start a Task,
+the request covers every step below, up to the end that the repository's
+merge policy names. Do not ask before each step. `merge-policy` prints the
+policy of the current repository, from `~/.agents/merge-policy.toml`.
+
+For `ask`, the default, and `when-safe`, the work ends in a mergeable PR:
+
+1. The change is in a task worktree, on a new branch from the up-to-date
+   default branch.
+2. The project's tests, lint and type checks pass, and you ran the change
+   the way a user would, where the project has a driver.
+3. It is committed and pushed, and its PR is open. Write the body with the
+   `pr` skill, so it has the merge assessment and its verdict.
+4. CI is green. Fix the failures that your change caused.
+5. `ask`: stop at the mergeable PR, and I give the go for the merge.
+   `when-safe`: squash and merge when the verdict is "✅ rather safe". On
+   "👀 look first", stop and give me its reason.
+
+For `direct`, there is no worktree and no PR. Work in the current checkout
+on the default branch. When the checks of step 2 pass, commit only the files
+you changed, pull with rebase, and push.
+
+Settle a small open question with your recommendation. List it in the PR
+body under "Decisions I made", or in the commit body for `direct`.
+
+End the turn before done only for a blocker: a choice that is hard to
+reverse, new scope, an action only I can do, or a check that fails for a
+cause outside the change. Finish every step that does not depend on it,
+then end with one line:
+
+`BLOCKED: <what> — <what you need from me>`
+
+When you end the turn only to wait for a build, a test run or a sub-agent,
+end with one line:
+
+`WAITING: <what>`
+
+In Claude Code, the Stop hook `agent-done-gate` checks these steps each
+time you end a turn.
+
+Where a pstack playbook differs from this section or from the Git rules
+below, they win. pstack's Autonomy section applies to the rest.
+
 ## Git
 
 ### Commits
@@ -170,37 +216,43 @@ there is a body.
   is built and keeps what the code does. A behavioural change, such as a
   feature or a fix, changes what the code does. When the kind is not
   clear, the change is behavioural.
-- Before you start a PR, decide its kind and tell me.
+- Before you start a PR, decide its kind. Say it in your next message and in
+  the PR body, and go on.
 - When a tidying makes the behavioural change easier, make the structural PR
-  first. Start the behavioural PR from the default branch after I merge the
-  structural one.
+  first. Start the behavioural branch on top of the structural one, and open
+  its PR against the structural branch. After the structural PR merges,
+  rebase the behavioural branch onto the default branch and retarget its PR.
 - When you find a tidying during behavioural work, write it down and keep
   the behavioural PR as it is. Propose the tidying as its own PR after I
   merge the behavioural one.
 - In a structural PR, the test assertions stay the same, and the tests pass
   before and after. A test file changes only to follow a rename or a move.
   If an assertion must change, the change is behavioural.
-- When I ask you to merge a PR, squash and merge it: the whole PR becomes one
+- When you merge a PR, squash and merge it: the whole PR becomes one
   commit. Make the squash commit's subject and body follow the commit rules
   above, not the default list of the PR's commits.
 - The PR title follows the commit rules too, because it becomes the subject of
   the squash commit.
-- Before you merge, make sure the checks pass. If a check fails or is still
-  running, tell me and do not merge.
+- Before you merge, make sure the checks pass. If a check is still running,
+  wait for it. If it fails because of the CI infrastructure (no runner, a
+  cancel at a time limit), run it again once. If it still fails, or a test
+  fails, tell me and do not merge.
 - Do not force-push to the default branch, and do not rewrite history that is
   already pushed to a shared branch, unless I ask.
 
 ### Branches
 
-Make a new branch only for a task worktree (below), or when I ask for one.
-Otherwise work on the branch that is already checked out, even if it is the
-default branch. Never switch branches in my main checkout. If you think the
-change belongs on its own branch, say so and let me decide.
+A request to implement, build or fix code gets a task worktree on a new
+branch (below), without asking, unless the repository's merge policy is
+`direct`. For other work, make a new branch only when I ask for one, and
+work on the branch that is already checked out, even if it is the default
+branch. Never switch branches in my main checkout.
 
 ### Worktrees
 
-When a task will end in a PR, do it in its own worktree on a new branch, so
-my main checkout does not change. In a Muxify Pane, use
+A task that changes code in a repository whose merge policy is not `direct`
+ends in a PR. Do it in its own worktree on a new branch, so my main checkout
+does not change. In a Muxify Pane, use
 `muxify topic add-session <repo> --worktree`. Otherwise use
 `git worktree add`. If you already work in a worktree made for this task, use
 it. A task that does not end in a PR stays in the current checkout.
@@ -229,10 +281,11 @@ My disk space is short. Before you finish, remove everything you made only
 for the task:
 
 - The worktree and its branch, when its PR is merged or when I drop the work.
-  First make sure the worktree has no uncommitted changes, and that its PR is
-  merged or its HEAD is on the remote. Move your shell out of the worktree before you remove it. In
-  Muxify, `muxify topic settle --remove-worktrees` on your own Topic does
-  this, and you need not ask me first.
+  When you merged the PR yourself, remove them at once. First make sure the
+  worktree has no uncommitted changes, and that its PR is merged or its HEAD
+  is on the remote. Move your shell out of the worktree before you remove
+  it. In Muxify, `muxify topic settle --remove-worktrees` on your own Topic
+  does this, and you need not ask me first.
 - Build output, caches, and the files you made in `/tmp`.
 - Simulators, containers and servers you started.
 

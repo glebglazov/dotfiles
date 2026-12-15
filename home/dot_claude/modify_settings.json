@@ -73,4 +73,10 @@ printf '%s' "$input" | jq --arg pstack_marketplace "$HOME/.claude/pstack-marketp
           else $pre + [{"matcher": "Bash", "hooks": [{"type": "command", "command": "rtk hook claude"}]}]
           end
       )
+    # ---- chezmoi-owned Definition of done gate: exactly one entry, in shadow mode ----
+    # Matched by the script name, so dropping --shadow later replaces the entry.
+    | .hooks.Stop = (
+        ((.hooks.Stop // []) | map(select([.hooks[]?.command] | any(test("agent-done-gate")) | not)))
+        + [{"hooks": [{"type": "command", "command": "\"$HOME/.local/bin/agent-done-gate\" --shadow", "timeout": 30}]}]
+      )
 '
