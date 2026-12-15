@@ -1,0 +1,12 @@
+# How far an agent takes a build request in each repository.
+# Read through `merge-policy`; the Definition of done in AGENTS.md says what
+# each value means.
+#   ask       - end at a mergeable PR; Gleb gives the go for the merge
+#   when-safe - squash-merge when CI is green and the verdict is "✅ rather safe"
+#   direct    - no worktree, no PR: commit on the default branch and push
+default = "ask"
+
+[repos]
+"muxify-dev/muxify" = "when-safe"
+"muxify-dev/muxify-mobile" = "when-safe"
+"glebglazov/dotfiles" = "direct"

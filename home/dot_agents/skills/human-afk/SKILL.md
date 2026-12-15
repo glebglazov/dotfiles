@@ -25,10 +25,13 @@ gates, each with the evidence he needs to decide it.
 2. **Work alone.** Continue the current task within its existing
    authorization.
    - Safe alone: read, research, run tests and builds; edit files in the
-     task's working tree; commit locally only where Gleb already said to
-     commit; start, stop and answer your own helpers; change the plan inside
-     the recorded goal.
-   - Gates: push, open or merge a PR, deploy, publish; delete or overwrite
+     task's working tree; each step of the Definition of done in the global
+     `AGENTS.md` that the task's request and its merge policy cover (commit,
+     push the task branch, open its PR, and merge it where the policy is
+     `when-safe`); start, stop and answer your own helpers; change the plan
+     inside the recorded goal.
+   - Gates: a merge that the merge policy leaves to Gleb, deploy, publish;
+     a push or a commit that the Definition of done does not cover; delete or overwrite
      what this task did not make; any message to a person (Slack, mail, PR or
      Jira comment, Todoist); any question or design choice the task does not
      settle; new scope; a permission bypass.

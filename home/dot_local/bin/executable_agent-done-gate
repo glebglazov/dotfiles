@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Claude Code Stop hook: keep an agent working until the Definition of done is met.
+
+Usage (settings.json, hooks.Stop): agent-done-gate [--shadow]
+
+Each time the agent ends its turn, this reads the git and GitHub state of its
+working directory. When a build is not done yet (uncommitted, not pushed, no
+PR, CI not green, or not merged where the policy is when-safe), it answers
+{"decision": "block", "reason": ...}, and the agent continues with the reason
+as its next instruction. It blocks at most once per stop, and it allows a
+reply that ends with a "BLOCKED:" or "WAITING:" line.
+
+--shadow blocks nothing: it only logs what it would block, so the rules can
+be checked against real sessions first. Every stop is logged to
+~/.local/state/agent-done-gate/log.jsonl.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+LOG = os.path.expanduser("~/.local/state/agent-done-gate/log.jsonl")
+ESCAPE = re.compile(r"^\s*`?(BLOCKED|WAITING):", re.M)
+CHECK_FAIL = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
+
+
+def git(cwd, *args):
+    r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=10)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def last_assistant_text(event):
+    """The text of the agent's final reply: from the event, else from the transcript."""
+    if event.get("last_assistant_message"):
+        return event["last_assistant_message"]
+    path = event.get("transcript_path")
+    if not path or not os.path.exists(path):
+        return ""
+    with open(path, "rb") as f:
+        f.seek(max(0, os.path.getsize(path) - 400_000))
+        lines = f.read().decode("utf-8", "replace").splitlines()
+    for line in reversed(lines):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get("type") == "assistant" and not d.get("isSidechain"):
+            parts = [c.get("text", "") for c in d["message"].get("content") or []
+                     if isinstance(c, dict) and c.get("type") == "text"]
+            if any(parts):
+                return "\n".join(parts)
+    return ""
+
+
+def merge_policy(cwd):
+    """The repository's policy from the merge-policy command next to this script."""
+    tool = os.path.join(os.path.dirname(os.path.realpath(__file__)), "merge-policy")
+    r = subprocess.run([tool, cwd], capture_output=True, text=True, timeout=10)
+    return r.stdout.strip() if r.returncode == 0 else "ask"
+
+
+def default_branch(cwd):
+    ref = git(cwd, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+    return ref.split("/", 1)[1] if ref else None
+
+
+def checks_state(rollup):
+    """'green', 'pending' or 'failing' for a PR's statusCheckRollup."""
+    pending = False
+    for c in rollup or []:
+        if c.get("__typename") == "StatusContext":
+            st = c.get("state")
+            if st in CHECK_FAIL:
+                return "failing"
+            pending |= st in ("PENDING", "EXPECTED")
+        else:
+            if c.get("status") != "COMPLETED":
+                pending = True
+            elif c.get("conclusion") in CHECK_FAIL:
+                return "failing"
+    return "pending" if pending else "green"
+
+
+def missing_steps(cwd):
+    """Return (verdict, details). verdict is 'allow:<why>' or 'block'."""
+    top = git(cwd, "rev-parse", "--show-toplevel")
+    if not top:
+        return "allow:not-git", []
+    policy = merge_policy(top)
+    branch = git(top, "rev-parse", "--abbrev-ref", "HEAD")
+    base = default_branch(top)
+    linked = git(top, "rev-parse", "--git-dir") != git(top, "rev-parse", "--git-common-dir")
+    dirty = bool(git(top, "status", "--porcelain", "--untracked-files=no"))
+    ahead = git(top, "rev-list", "--count", "@{u}..HEAD")
+
+    if policy == "direct":
+        if branch != base:
+            return "allow:direct-not-default-branch", []
+        missing = []
+        if dirty:
+            missing.append("uncommitted changes")
+        if ahead is None or ahead != "0":
+            missing.append("not pushed")
+        return ("block", missing) if missing else ("allow:direct-done", [])
+
+    if not linked or not base or branch in (base, "HEAD"):
+        return "allow:not-task-worktree", []
+    work = git(top, "rev-list", "--count", f"origin/{base}..HEAD")
+    if work == "0" and not dirty:
+        return "allow:no-work", []
+
+    missing = []
+    if dirty:
+        missing.append("uncommitted changes")
+    if ahead is None or ahead != "0":
+        missing.append("not pushed")
+    try:
+        r = subprocess.run(["gh", "pr", "view", "--json", "state,body,statusCheckRollup"],
+                           cwd=top, capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        return "allow:gh-unavailable", missing
+    if r.returncode != 0:
+        if "no pull requests found" in r.stderr.lower():
+            return "block", missing + ["no PR"]
+        return "allow:gh-unavailable", missing
+    pr = json.loads(r.stdout)
+    if pr["state"] == "MERGED":
+        return "allow:merged", []
+    if pr["state"] == "CLOSED":
+        return "allow:pr-closed", []
+    checks = checks_state(pr.get("statusCheckRollup"))
+    if checks == "pending":
+        missing.append("CI still running: wait with `gh pr checks --watch`")
+    elif checks == "failing":
+        missing.append("CI failing")
+    elif policy == "when-safe" and "✅ rather safe" in (pr.get("body") or "") and not missing:
+        missing.append("not merged: the policy is when-safe and the verdict is ✅ rather safe")
+    return ("block", missing) if missing else ("allow:mergeable", [])
+
+
+def main():
+    shadow = "--shadow" in sys.argv[1:]
+    event = json.load(sys.stdin)
+    cwd = event.get("cwd") or os.getcwd()
+    if event.get("stop_hook_active"):
+        verdict, missing = "allow:already-blocked-once", []
+    elif ESCAPE.search(last_assistant_text(event)[-2000:]):
+        verdict, missing = "allow:escape-line", []
+    else:
+        verdict, missing = missing_steps(cwd)
+
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "session": event.get("session_id"),
+                            "cwd": cwd, "verdict": verdict, "missing": missing, "shadow": shadow}) + "\n")
+
+    if verdict == "block" and not shadow:
+        print(json.dumps({"decision": "block", "reason":
+              "The Definition of done is not met: " + "; ".join(missing) +
+              ". Continue with these steps, or end with a `BLOCKED: <what> — <what you need>` "
+              "or `WAITING: <what>` line."}))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:  # a broken gate must never trap the agent
+        print(f"agent-done-gate: {e}", file=sys.stderr)

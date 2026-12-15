@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Count where Claude Code agents stopped and waited, to measure the Definition of done.
+
+Usage: agent-stops-retro [<days>]   (default 21)
+
+Reads the main-thread session files in ~/.claude/projects changed in the last
+<days> days. A stop is the agent's last text before the user's next message.
+Prints how many stops end on a question, how many of the user's typed
+messages only tell the agent to go on, and how the sessions that opened a PR
+tested it first and read CI after.
+"""
+import json, os, re, sys, glob, time, collections
+ROOT=os.path.expanduser('~/.claude/projects')
+DAYS=int(sys.argv[1]) if len(sys.argv)>1 else 21
+cut=time.time()-DAYS*86400
+NUDGE=re.compile(r"^\s*(yes|yep|yeah|ok|okay|k|go|go on|go ahead|continue|proceed|do it|do that|please do|please proceed|sure|lgtm|ship it|carry on|keep going|finish( it)?|all|both|all of (them|it)|да|давай|ага|ок|implement( it)?|let'?s do it|let'?s go|go for it|yes please|approved?|accept(ed)?|sounds good|great|perfect|fine|merge( it)?|commit( it)?|push( it)?|open (a |the )?pr|continue please|y)\b[\s.!,]*", re.I)
+ASK=re.compile(r"(want me to|should i|shall i|do you want|would you like|let me know|which (one|option)|ready to|okay to|ok to|proceed\?|go ahead\?|confirm)", re.I)
+IMPL=re.compile(r"\b(implement|build it|do the work|start (the|it|work)|go ahead|accept all recommendations|make the change|do it)\b", re.I)
+rows=[]
+for f in glob.glob(ROOT+'/*/*.jsonl'):
+    if os.path.getmtime(f)<cut: continue
+    proj=os.path.basename(os.path.dirname(f))
+    events=[]
+    try:
+        for l in open(f):
+            try: d=json.loads(l)
+            except: continue
+            if d.get('isSidechain'): continue
+            t=d.get('type'); m=d.get('message')
+            if t=='user' and isinstance(m,dict) and not d.get('isMeta'):
+                c=m.get('content')
+                if isinstance(c,list):
+                    if any(isinstance(x,dict) and x.get('type')=='tool_result' for x in c): 
+                        events.append(('tool',None,d.get('timestamp'))); continue
+                    c=' '.join(x.get('text','') for x in c if isinstance(x,dict) and x.get('type')=='text')
+                if not isinstance(c,str) or not c.strip(): continue
+                if c.startswith('<command-') or c.startswith('<local-command') or 'Caveat:' in c[:40]: 
+                    if '<command-name>' in c:
+                        mm=re.search(r'<command-name>(.*?)</command-name>.*?(<command-args>(.*?)</command-args>)?',c,re.S)
+                        c='/'+(mm.group(1).lstrip('/') if mm else '?')+' '+((mm.group(3) or '') if mm else '')
+                    else: continue
+                if c.startswith('[Request interrupted'): events.append(('interrupt',c,d.get('timestamp'))); continue
+                events.append(('user',c,d.get('timestamp')))
+            elif t=='assistant' and isinstance(m,dict):
+                txt=' '.join(x.get('text','') for x in (m.get('content') or []) if isinstance(x,dict) and x.get('type')=='text')
+                tools=[x.get('name') for x in (m.get('content') or []) if isinstance(x,dict) and x.get('type')=='tool_use']
+                events.append(('asst',txt,d.get('timestamp'),tools,m.get('stop_reason')))
+    except Exception as e: continue
+    users=[e for e in events if e[0]=='user']
+    if not users: continue
+    sid=os.path.basename(f)[:-6]
+    # find stops: last asst text before each user msg (after the first)
+    last_txt=None; ntools=0; seen_user=0; impl_asked=False; prev_user=None
+    for e in events:
+        if e[0]=='asst':
+            if e[1].strip(): last_txt=e[1]
+            ntools+=len(e[3])
+        elif e[0]=='tool': pass
+        elif e[0]=='user':
+            if seen_user and last_txt is not None:
+                rows.append(dict(sid=sid,proj=proj,ts=e[2],prev_user=(prev_user or '')[:600],stop=last_txt[-900:],next=e[1][:500],
+                    tools_in_turn=ntools,nudge=bool(NUDGE.match(e[1][:80])) and len(e[1])<120,
+                    asked=bool(ASK.search(last_txt[-500:])) or last_txt.rstrip().endswith('?'),impl=impl_asked))
+            if IMPL.search(e[1]): impl_asked=True
+            seen_user+=1; last_txt=None; ntools=0; prev_user=e[1]
+    if last_txt:
+        rows.append(dict(sid=sid,proj=proj,ts=events[-1][2],prev_user=(prev_user or '')[:600],stop=last_txt[-900:],next=None,tools_in_turn=ntools,nudge=False,asked=bool(ASK.search(last_txt[-500:])) or last_txt.rstrip().endswith('?'),impl=impl_asked))
+pass
+n=len(rows); sess=len({r['sid'] for r in rows})
+print('sessions',sess,'stops',n)
+print('stops ending w/ question/offer',sum(r['asked'] for r in rows))
+print('next msg is a short nudge',sum(r['nudge'] for r in rows))
+print('asked AND nudge',sum(r['asked'] and r['nudge'] for r in rows))
+print('after impl request: asked',sum(r['asked'] and r['impl'] for r in rows),'of',sum(r['impl'] for r in rows))
+c=collections.Counter(r['next'].strip().lower()[:30] for r in rows if r['nudge']); print(c.most_common(40))
+typed=[r for r in rows if r['next'] and not r['next'].lstrip().startswith(('<task-notification','This session is being continued','<'))]
+print('typed messages',len(typed),'nudge or status',sum(1 for r in typed if r['nudge'] or re.match(r'\s*(ok[.,]?\s*)?(what now|how are we|where are we|status)',r['next'],re.I)))
+TEST=re.compile(r'(make (test|verify|check)|\b(pnpm|npm|yarn|bun) (run )?(test|check)|jest|vitest|rspec|pytest|go test|cargo test|xcodebuild[^\n]*test|swift test|e2e)')
+pr=collections.Counter()
+for f in glob.glob(ROOT+'/*/*.jsonl'):
+    if os.path.getmtime(f)<cut: continue
+    cmds=[]
+    for l in open(f):
+        try: d=json.loads(l)
+        except: continue
+        if d.get('isSidechain') or d.get('type')!='assistant': continue
+        for x in d['message'].get('content') or []:
+            if isinstance(x,dict) and x.get('type')=='tool_use' and x['name']=='Bash': cmds.append(x['input'].get('command',''))
+    j='\n'.join(cmds)
+    if 'gh pr create' not in j: continue
+    i=j.index('gh pr create'); pr['sessions that opened a PR']+=1
+    if TEST.search(j[:i]): pr['a test runner ran before']+=1
+    if re.search(r'gh pr checks|gh run (watch|view|list)|statusCheckRollup',j[i:]): pr['read CI after']+=1
+for k,v in pr.items(): print(k,v)
