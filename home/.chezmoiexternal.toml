@@ -47,8 +47,8 @@
 
 [".local/share/antidote"]
 	type = "archive"
-	url = "https://github.com/mattmc3/antidote/archive/refs/tags/v1.9.10.tar.gz"
-	checksum.sha256="4beb9074da75bfe44a502db61542c557af1a6206a3cdd6e36c3f0743d71417ec"
+	url = "https://github.com/mattmc3/antidote/archive/refs/tags/v2.4.0.tar.gz"
+	checksum.sha256="c35f87c063211ffb4b39de4f152b7846e3df6335aa8f4fe6edd19ea0dae3046b"
 	stripComponents = 1
 	exact = true
 
