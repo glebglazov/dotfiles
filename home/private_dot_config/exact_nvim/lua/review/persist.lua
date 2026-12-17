@@ -3,7 +3,7 @@
 -- the current commit and every comment are written to the repository's own git
 -- dir as they change, and read back when nvim next opens in that repository.
 --
--- A rewrite is not the end of a session. An amend, a rebase or a git-pile
+-- A rewrite is not the end of a session. An amend, a rebase or a
 -- restack takes the commits the session was reading; the range is resolved
 -- again from the base it was resolved from, and every comment filed under
 -- something the range no longer holds is refiled onto HEAD. Carrying comments

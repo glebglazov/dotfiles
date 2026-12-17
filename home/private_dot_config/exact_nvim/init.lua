@@ -456,11 +456,7 @@ require('lazy').setup({
       {
         '<LEADER>gop', function()
           local target = vim.fn.expand("<cWORD>")
-          -- zsh version
-          local my_pr_command = string.format("branch=$(git-pilebranchname %s) && gh pr view $branch --web", target)
-          local historical_pr_command = string.format("url=$(gh pr list --search %s --state=all --json=url --jq=\".[0].url\") && open $url", target)
-
-          vim.cmd("!" .. my_pr_command .. "||" .. historical_pr_command)
+          vim.cmd("!" .. string.format("url=$(gh pr list --search %s --state=all --json=url --jq=\".[0].url\") && open $url", target))
         end
       },
       { '<LEADER>gso', run_or_prompt_fn('G show') },
@@ -1550,18 +1546,6 @@ vim.keymap.set('n', '<LEADER>bd', ':bd<CR>', { silent = true })
 vim.keymap.set('n', '<LEADER>Bd', ':%bdelete | edit # | normal `', { silent = true })
 vim.keymap.set('n', '<LEADER>d', ':vsp | :wincmd l<CR>', { silent = true })
 vim.keymap.set('n', '<LEADER>D', ':sp | :wincmd j<CR>', { silent = true })
-
--- git-pile (EXPERIMENTAL)
-vim.keymap.set('n', '<LEADER>gsp', run_in_tmux_fn('git submitpr', { with_pause = false }))
-vim.keymap.set('n', '<LEADER>gup', run_in_tmux_fn('git updatepr', { prompt = true }))
-vim.keymap.set('n', '<LEADER>guP', function()
-  local target = vim.fn.expand("<cWORD>")
-
-  run_in_tmux_fn(string.format("git updatepr %s", target), { with_pause = false })()
-end)
-vim.keymap.set('n', '<LEADER>ghp', run_in_tmux_fn('git headpr'))
-vim.keymap.set('n', '<LEADER>grp', run_in_tmux_fn('git replacepr', { prompt = true }))
-vim.keymap.set('n', '<LEADER>grP', run_in_tmux_fn('git rebasepr', { prompt = true }))
 
 -- Running tests
 vim.keymap.set('n', '<LEADER>tt', function() require("neotest").run.run() end)
