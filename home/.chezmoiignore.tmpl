@@ -28,6 +28,8 @@ Library/LaunchAgents/com.glebglazov.muxify-full-run.plist
 
 {{ if not .personal -}}
 private/Dev/personal/*
+# liniya is a personal project whose lines read work New Relic, GitHub and Grafana
+!private/Dev/personal/liniya
 {{ if eq .chezmoi.os "darwin" -}}
 # Muxify is a personal macOS app I also run on the work Mac
 !private/Dev/personal/muxify
