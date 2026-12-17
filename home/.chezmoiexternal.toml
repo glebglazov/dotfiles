@@ -4,9 +4,9 @@
 {{- $playwright_cli_commit := "3a1bafc8b4e973c72d0364eb5b427d1ce0aa8317" }}
 {{- $playwright_cli_url := printf "https://github.com/microsoft/playwright-cli/archive/%s.tar.gz" $playwright_cli_commit }}
 {{- $playwright_cli_checksum := "4423c13dd0b86d3d2884f6a9fa67f10eb799d83c7e4ccbf7845ad3deb709de9a" }}
-{{- $gogcli_version := "0.42.0" }}
+{{- $gogcli_version := "0.49.0" }}
 {{- $gogcli_url := printf "https://github.com/openclaw/gogcli/archive/refs/tags/v%s.tar.gz" $gogcli_version }}
-{{- $gogcli_checksum := "3e898748f902c30336eca78191dd067bd2ce7e912d879ae583bf376fbb414a54" }}
+{{- $gogcli_checksum := "46da5aad07c534b3dd5b43a331e5cf18a52fb4ab2144fdf6a2c3e7b61ba35de7" }}
 {{ if eq .chezmoi.os "darwin" -}}
 [".local/bin/kanata"]
 	type = "archive-file"
