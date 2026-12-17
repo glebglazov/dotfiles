@@ -1,9 +1,9 @@
-{{- $mattpocock_skills_commit := "694fa30311e02c2639942308513555e61ee84a6f" }}
+{{- $mattpocock_skills_commit := "61703f8f71d668e40369940cc95e0d758d02e67b" }}
 {{- $mattpocock_skills_url := printf "https://github.com/mattpocock/skills/archive/%s.tar.gz" $mattpocock_skills_commit }}
-{{- $mattpocock_skills_checksum := "9a6d4ec515bcb4e1a05227bfa870d3384446d2c149611e2287f5ef56a6b297ce" }}
-{{- $playwright_cli_commit := "3a1bafc8b4e973c72d0364eb5b427d1ce0aa8317" }}
+{{- $mattpocock_skills_checksum := "885001a3364777a58542b346b237bb6ea983900df9a3167b0d89ccba5d71861d" }}
+{{- $playwright_cli_commit := "d959ce0253a77c2d3762a7d723991c27b42911b4" }}
 {{- $playwright_cli_url := printf "https://github.com/microsoft/playwright-cli/archive/%s.tar.gz" $playwright_cli_commit }}
-{{- $playwright_cli_checksum := "4423c13dd0b86d3d2884f6a9fa67f10eb799d83c7e4ccbf7845ad3deb709de9a" }}
+{{- $playwright_cli_checksum := "49d4f6f45e7d1dee8bc3d849e3a237e1a821b8de8cc204af1bed6fd1182eecad" }}
 {{- $gogcli_version := "0.49.0" }}
 {{- $gogcli_url := printf "https://github.com/openclaw/gogcli/archive/refs/tags/v%s.tar.gz" $gogcli_version }}
 {{- $gogcli_checksum := "46da5aad07c534b3dd5b43a331e5cf18a52fb4ab2144fdf6a2c3e7b61ba35de7" }}
@@ -75,14 +75,6 @@
 	checksum.sha256 = "{{ $mattpocock_skills_checksum }}"
 	stripComponents = 4
 	include = ["**/productivity/teach/**"]
-	exact = true
-
-[".agents/skills/zoom-out"]
-	type = "archive"
-	url = "{{ $mattpocock_skills_url }}"
-	checksum.sha256 = "{{ $mattpocock_skills_checksum }}"
-	stripComponents = 4
-	include = ["**/engineering/zoom-out/**"]
 	exact = true
 
 [".agents/skills/playwright-cli"]
