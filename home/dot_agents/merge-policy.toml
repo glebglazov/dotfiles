@@ -9,4 +9,5 @@ default = "ask"
 [repos]
 "muxify-dev/muxify" = "when-safe"
 "muxify-dev/muxify-mobile" = "when-safe"
-"glebglazov/dotfiles" = "direct"
+"glebglazov/dotfiles" = "when-safe"
+"glebglazov/vibe-coding-done-right" = "when-safe"
