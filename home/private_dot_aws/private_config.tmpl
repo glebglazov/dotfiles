@@ -15,4 +15,10 @@ credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials a
 [profile tds-admin]
 region = us-east-1
 credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials aws-admin
+[profile tds-development-sso]
+region = us-east-1
+credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials aws-team/development-sso
+[profile tds-production-game-server]
+region = us-east-1
+credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials aws-team/production-game-server
 {{ end -}}
