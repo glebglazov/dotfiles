@@ -1,0 +1,23 @@
+{{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+#!/bin/bash
+set -euo pipefail
+
+# The commands that go through the vakhter gateway. Each gets a shim: a link to
+# vakhter in its shims folder, which ~/.zshenv puts first on PATH. A shim runs
+# its command under vakhter run when the gateway is up, and plain when it is
+# not. chezmoi runs this again when the list changes.
+VAKHTER="$(command -v vakhter || true)"
+for candidate in "{{ .chezmoi.homeDir }}/.local/bin/vakhter" /usr/local/libexec/vakhter/vakhter; do
+  if [ -z "$VAKHTER" ] && [ -x "$candidate" ]; then
+    VAKHTER="$candidate"
+  fi
+done
+if [ -z "$VAKHTER" ]; then
+  echo "vakhter is not installed: shims not made."
+  exit 0
+fi
+
+"$VAKHTER" shims sync \
+  bun bundle gem gh npm npx pnpm td tofu yarn \
+  ssh ssh-keygen >/dev/null
+{{ end -}}
