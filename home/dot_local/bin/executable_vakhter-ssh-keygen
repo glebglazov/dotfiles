@@ -1,0 +1,5 @@
+#!/bin/zsh
+# Git's gpg.ssh.program on the work Mac. Under vakhter run, ssh-keygen gets an
+# agent that asks the gateway, so a commit is signed with the key that the
+# gateway holds. A key that the gateway does not hold still signs from its file.
+exec $HOME/.local/bin/vakhter run -- ssh-keygen "$@"

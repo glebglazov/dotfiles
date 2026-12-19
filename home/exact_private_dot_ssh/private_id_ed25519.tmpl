@@ -1,1 +1,4 @@
+{{/* On the work Mac the vakhter gateway holds this key. */ -}}
+{{ if not .work -}}
 {{ onepasswordRead "op://Private/oo2u5ibimku75esag2ywy3pq4u/private_key_base64" .onepasswordMigrateToWorkAccount | b64dec -}}
+{{ end -}}

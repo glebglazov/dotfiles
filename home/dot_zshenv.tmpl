@@ -71,6 +71,16 @@ export ZOXIDE_CMD_OVERRIDE=cd
 export QUICKOPEN_FOLDER_0=~/.local/share/chezmoi
 
 export MISE_GITHUB_TOKEN=""
+{{- if .work }}
+
+# The vakhter gateway holds the GitHub login and Git signing keys, and vakhter
+# run gives ssh its agent. When the gateway cannot serve them, ssh and Git fall
+# back to the 1Password agent, which asks for Touch ID. A login over SSH keeps
+# its forwarded agent.
+if [[ -z $SSH_CONNECTION ]]; then
+export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+fi
+{{- end }}
 
 export PATH="$PATH:$HOME/private/scripts"
 {{- if eq .chezmoi.os "darwin" }}
