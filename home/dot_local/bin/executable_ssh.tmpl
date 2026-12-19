@@ -1,0 +1,11 @@
+{{- if .work -}}
+#!/bin/zsh
+# Every ssh on the work Mac, git's too, gets the vakhter gateway's agent, which
+# signs GitHub logins with the key the gateway holds. Without the gateway, ssh
+# runs as it is and keeps SSH_AUTH_SOCK, the 1Password agent.
+gateway="/Library/Application Support/vakhter/run/vakhter.sock"
+if [[ -x $HOME/.local/bin/vakhter && -S $gateway ]]; then
+    exec $HOME/.local/bin/vakhter run -- /usr/bin/ssh "$@"
+fi
+exec /usr/bin/ssh "$@"
+{{ end -}}
