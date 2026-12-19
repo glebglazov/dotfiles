@@ -4,11 +4,16 @@ Host *.tripledotapi.com
 Host github.com
   HostName github.com
   User git
-  AddKeysToAgent yes
   IdentitiesOnly yes
+{{- if .work }}
+  # Only the public key: the agent of vakhter run signs with the gateway's key.
+  IdentityFile ~/.ssh/id_ed25519.pub
+{{- else }}
+  AddKeysToAgent yes
   IdentityFile ~/.ssh/id_ed25519
 {{- if eq .chezmoi.os "darwin" }}
   UseKeychain yes
+{{- end }}
 {{- end }}
 
 Host github-obsidian-backup
