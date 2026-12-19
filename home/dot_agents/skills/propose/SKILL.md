@@ -32,13 +32,34 @@ undo, and deciding while the model is still forming costs attention.
    from what the reader sees today: the real UI, output, command or status.
    Then show what the change does to it, one layer per section. Write 2–3
    prediction questions, about the change only. List the
-   [decisions](#decisions). Done when each section has one claim as its
-   heading and one view from the core's Views, each prediction question has
-   the section that answers it, and each decision names the section after
-   which the reader has its context.
+   [decisions](#decisions). When the plan ships as code in more than one PR,
+   put the PRs in [the order of the work](#the-order-of-the-work). Done when
+   each section has one claim as its heading and one view from the core's
+   Views, each prediction question has the section that answers it, each
+   decision names the section after which the reader has its context, and
+   the default branch is usable after each PR.
 3. **Write, check and deliver.** Do the core's steps in order, each to its own
    Done. Check yourself comes before `#decisions`. Done when the core's
    Deliver step is done.
+
+## The order of the work
+
+Keep the default branch **usable** after each PR: a user who updates after any
+PR gets a working product, and everything they can reach is finished. Code
+that no user can reach yet may be unfinished.
+
+- Get this from the order. Structural PRs go first. The PR that makes the
+  feature reachable (its switch, its menu item, its default) goes last, and
+  it also removes the old path that the feature replaces.
+- When no order does it, each gate is new scope, and so is each seam that
+  lets a check reach unfinished code. Make each one a
+  [decision](#decisions) that says what it adds to the code and what it
+  changes for the user. A flag or a compatibility path enters the plan only
+  through such a decision.
+- Where the project accepts a planned break between phases, say on the page
+  which PR breaks what, and until which PR.
+- Say on the page what each PR leaves out of reach, and how a check reaches
+  it before then.
 
 ## Decisions
 
