@@ -16,3 +16,4 @@ private/mac-disk-audit/mac-build-clean
 .local/bin/tofu
 .local/bin/yarn
 .my_zsh_plugins/functions/__vakhter_run.sh
+.local/agent-bin

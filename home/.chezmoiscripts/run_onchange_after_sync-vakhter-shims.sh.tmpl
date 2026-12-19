@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # The commands that go through the vakhter gateway. Each gets a shim: a link to
-# vakhter in its shims folder, which ~/.zshenv puts first on PATH. A shim runs
+# vakhter in its shims folder, which vakhter shell-init puts first on PATH. A shim runs
 # its command under vakhter run when the gateway is up, and plain when it is
 # not. chezmoi runs this again when the list changes.
 VAKHTER="$(command -v vakhter || true)"
@@ -20,4 +20,6 @@ fi
 "$VAKHTER" shims sync \
   bun bundle gem gh npm npx pnpm td tofu yarn \
   ssh ssh-keygen >/dev/null
+# The agent harnesses get agent shims: each starts as a vakhter agent session.
+"$VAKHTER" shims sync --agent claude codex opencode pi >/dev/null
 {{ end -}}

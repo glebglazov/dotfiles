@@ -11,16 +11,13 @@ export PATH="$HOME/.local/share/mise/shims:/home/linuxbrew/.linuxbrew/bin:/home/
 # ~/.local/bin precedes mise's shims, so its scripts win over a tool of the
 # same name in every shell, not only where mise activate runs.
 export PATH="$HOME/.local/bin:$PATH"
-# vakhter's shims precede it: each runs its command, such as gh or ssh, through
-# the gateway. The sync-vakhter-shims chezmoi script makes them.
-{{ if eq .chezmoi.os "darwin" -}}
-export PATH="$HOME/Library/Application Support/vakhter/shims:$PATH"
-{{ else -}}
-export PATH="$HOME/.config/vakhter/shims:$PATH"
-{{ end -}}
-# ~/.local/agent-bin precedes it, so claude, codex, opencode and pi start as
-# vakhter agent sessions however they are started.
-export PATH="$HOME/.local/agent-bin:$PATH"
+# vakhter puts its agent shims, then its shims, before it: claude, codex,
+# opencode and pi start as agent sessions, and gh, ssh and the package tools
+# run through the gateway. It also exports VAKHTER_TOKEN for me, and unsets it
+# in an agent's shell, which gets its session's token from vakhter run.
+if command -v vakhter >/dev/null; then
+  eval "$(vakhter shell-init zsh --as gleb)"
+fi
 
 {{ if eq .chezmoi.os "darwin" -}}
 export BREW_PREFIX=/opt/homebrew/opt
@@ -47,19 +44,8 @@ export LC_ALL=en_US.UTF-8
 
 export GITHUB_USER=glebglazov
 {{- if or .work .personal }}
-# Token references, not secrets: the wrappers in ~/.local/bin run gh and the
-# npm tools through vakhter run, which fills them with the gateway token.
-# An agent's shells get no VAKHTER_TOKEN: vakhter run gives them the token of
-# their agent session (VAKHTER_SESSION, or Claude Code's own session).
-if [[ -n $VAKHTER_SESSION || $CLAUDECODE == 1 ]]; then
-unset VAKHTER_TOKEN
-else
-{{- if eq .chezmoi.os "darwin" }}
-export VAKHTER_TOKEN="$(cat "$HOME/Library/Application Support/vakhter/gleb.token" 2>/dev/null)"
-{{- else }}
-export VAKHTER_TOKEN="$(cat "$HOME/.config/vakhter/gleb.token" 2>/dev/null)"
-{{- end }}
-fi
+# Token references, not secrets: the vakhter shims fill them with the
+# gateway token when they run gh and the npm tools.
 export GH_TOKEN="vakhter://github#work"
 # Not GITHUB_TOKEN: mise sends that one to GitHub for its own calls, and
 # GitHub answers 401 to a token reference. ~/.npmrc reads this name.
