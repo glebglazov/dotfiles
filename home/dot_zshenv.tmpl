@@ -8,9 +8,16 @@ export PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH"
 {{ else -}}
 export PATH="$HOME/.local/share/mise/shims:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$PATH"
 {{ end -}}
-# ~/.local/bin precedes the shims, so its wrappers, such as gh, run in every
-# shell and not only where a zsh function of the same name loads.
+# ~/.local/bin precedes mise's shims, so its scripts win over a tool of the
+# same name in every shell, not only where mise activate runs.
 export PATH="$HOME/.local/bin:$PATH"
+# vakhter's shims precede it: each runs its command, such as gh or ssh, through
+# the gateway. The sync-vakhter-shims chezmoi script makes them.
+{{ if eq .chezmoi.os "darwin" -}}
+export PATH="$HOME/Library/Application Support/vakhter/shims:$PATH"
+{{ else -}}
+export PATH="$HOME/.config/vakhter/shims:$PATH"
+{{ end -}}
 # ~/.local/agent-bin precedes it, so claude, codex, opencode and pi start as
 # vakhter agent sessions however they are started.
 export PATH="$HOME/.local/agent-bin:$PATH"
@@ -74,7 +81,7 @@ export MISE_GITHUB_TOKEN=""
 {{- if .work }}
 
 # The vakhter gateway holds the GitHub login and Git signing keys, and
-# ~/.local/bin/ssh gives ssh its agent. When the gateway cannot serve them, ssh
+# vakhter's ssh shim gives ssh its agent. When the gateway cannot serve them, ssh
 # and Git fall back to the 1Password agent, which asks for Touch ID. A login
 # over SSH keeps its forwarded agent.
 if [[ -z $SSH_CONNECTION ]]; then

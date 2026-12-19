@@ -1,10 +1,15 @@
 eval "$(mise activate zsh)"
 
-# ~/.local/bin stays first, so its wrappers, such as gh and npm, send tools
-# through vakhter run in this shell too. mise puts its tool folders first on
-# each prompt and cd, so this hook runs after mise's and moves it back.
+# vakhter's shims and ~/.local/bin stay first, so gh, npm and ssh go through
+# the gateway in this shell too. mise puts its tool folders first on each
+# prompt and cd, so this hook runs after mise's and moves them back.
+{{ if eq .chezmoi.os "darwin" -}}
+_vakhter_shims="$HOME/Library/Application Support/vakhter/shims"
+{{ else -}}
+_vakhter_shims="$HOME/.config/vakhter/shims"
+{{ end -}}
 _local_bin_first() {
-    path=("$HOME/.local/agent-bin" "$HOME/.local/bin" ${path:#$HOME/.local/(agent-bin|bin)})
+    path=("$HOME/.local/agent-bin" "$_vakhter_shims" "$HOME/.local/bin" ${path:#($HOME/.local/(agent-bin|bin)|${(b)_vakhter_shims})})
 }
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _local_bin_first

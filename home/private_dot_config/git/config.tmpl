@@ -5,13 +5,6 @@
 
 [gpg]
   format = ssh
-{{- if .work }}
-
-# The vakhter gateway holds the signing key and the GitHub login key on this
-# Mac, so ssh-keygen and ssh run under vakhter run.
-[gpg "ssh"]
-  program = {{ .chezmoi.homeDir }}/.local/bin/vakhter-ssh-keygen
-{{- end }}
 
 [commit]
   gpgsign = true

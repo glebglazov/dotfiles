@@ -2,3 +2,17 @@
 private/mac-disk-audit/mac-build-clean
 .agents/skills/pr-debrief
 .gem/credentials
+.local/bin/vakhter-wrap
+.local/bin/vakhter-ssh-keygen
+.local/bin/ssh
+.local/bin/bun
+.local/bin/bundle
+.local/bin/gem
+.local/bin/gh
+.local/bin/npm
+.local/bin/npx
+.local/bin/pnpm
+.local/bin/td
+.local/bin/tofu
+.local/bin/yarn
+.my_zsh_plugins/functions/__vakhter_run.sh

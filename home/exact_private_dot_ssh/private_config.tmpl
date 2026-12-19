@@ -6,7 +6,7 @@ Host github.com
   User git
   IdentitiesOnly yes
 {{- if .work }}
-  # Only the public key: ~/.local/bin/ssh gives ssh the gateway's agent, which signs.
+  # Only the public key: vakhter's ssh shim gives ssh the gateway's agent, which signs.
   IdentityFile ~/.ssh/id_ed25519.pub
 {{- else }}
   AddKeysToAgent yes

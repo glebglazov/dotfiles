@@ -2,9 +2,9 @@
 
 set -eufo pipefail
 
-{{- /* ~/.local/bin/td links to vakhter-wrap, which is on PATH whether or not
-       todoist-cli is installed, so look for the real td past that directory. */}}
-{{- $wrapDir := joinPath .chezmoi.homeDir ".local/bin" }}
+{{- /* td has a vakhter shim, which is on PATH whether or not todoist-cli is
+       installed, so look for the real td past the shims folder. */}}
+{{- $wrapDir := ternary (joinPath .chezmoi.homeDir "Library/Application Support/vakhter/shims") (joinPath .chezmoi.homeDir ".config/vakhter/shims") (eq .chezmoi.os "darwin") }}
 {{- $td := "" }}
 {{- range splitList ":" (env "PATH") }}
 {{-   $candidate := joinPath . "td" }}
