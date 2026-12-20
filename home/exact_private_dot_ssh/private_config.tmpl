@@ -16,6 +16,13 @@ Host github.com
 {{- end }}
 {{- end }}
 
+{{ if .work -}}
+Host hetzner-workbench.tail7b22fc.ts.net
+  # An app that Raycast or the Dock starts keeps the socket of macOS's empty
+  # ssh-agent from the login. Naming the owner SSH agent here lets Muxify sign.
+  IdentityAgent "~/Library/Application Support/vakhter/ssh-agent/agent.sock"
+
+{{ end -}}
 Host github-obsidian-backup
   HostName github.com
   User git
