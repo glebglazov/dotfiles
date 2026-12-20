@@ -1,0 +1,21 @@
+#!/bin/bash
+
+set -eufo pipefail
+
+# gh stack opens and rebases stacked pull requests (GitHub's stacked PRs, in
+# preview). A tag, not the latest, so the installed build matches something
+# reviewable. Bumping this tag is what makes chezmoi install again.
+GH_STACK_REV="v0.3.0"
+
+{{ if lookPath "gh" -}}
+if gh extension list | grep -q "github/gh-stack.*${GH_STACK_REV}"; then
+  echo "gh stack ${GH_STACK_REV} is installed."
+else
+  echo "Installing gh stack ${GH_STACK_REV} ..."
+  gh extension remove stack >/dev/null 2>&1 || true
+  gh extension install github/gh-stack --pin "$GH_STACK_REV"
+fi
+{{ else -}}
+echo "gh is not on PATH — skipping gh extensions." >&2
+echo "Install the packages (run_onchange_install-packages) and run chezmoi apply again." >&2
+{{ end -}}
