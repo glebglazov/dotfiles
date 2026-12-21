@@ -10,9 +10,10 @@ reader its [decisions](#decisions). This skill finds the facts, the plan and
 the decisions. The core, `~/.agents/docs/pages/core.md`, defines a page and
 has the steps that write, check and deliver it.
 
-Understand first, then decide: explain → propose → the work → debrief. The
-reader gets a correct model of the system from an explainer, and decides on a
-planning page that builds on it. A decision made on a wrong model is hard to
+Understand first, then decide: explain → propose → brief → the work →
+debrief. The reader gets a correct model of the system from an explainer,
+and decides on a planning page that builds on it. The brief then records
+only what was agreed, and the debrief checks the work against it. A decision made on a wrong model is hard to
 undo, and deciding while the model is still forming costs attention.
 
 ## Steps
@@ -86,7 +87,8 @@ the whole model in view.
   on it, or name it as still open. The page keeps a choice only until it
   reloads, so write each answer into the page: its choice set, its state
   "decided", and its controls disabled. The top then lists the decided ones
-  apart from the open ones.
+  apart from the open ones. When the work starts, the `brief` skill takes
+  the decided answers from here.
 
 (Interruption cost: Altmann & Trafton 2002; contiguity: Mayer 2020; adjunct
 questions after the text: Hamaker 1986; anchoring on early and default
