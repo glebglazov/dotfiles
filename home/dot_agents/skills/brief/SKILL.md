@@ -1,6 +1,6 @@
 ---
 name: brief
-description: "Use when writing a brief, or when the user says build, implement or start after the decisions of a planning page or a plan agreed in chat: a page of the agreed solution, with its decisions, core abstractions and flows, which the user confirms before the code. An HTML page delivered through Lavish. Start it before you look for the planning page or read the code: its first step finds them."
+description: "Use when the user asks for a brief, or asks to see the agreed solution, its core abstractions or its flows before the code. A page of the solution we agreed, with its decisions, core abstractions and flows, which the user confirms before the work. An HTML page delivered through Lavish. Start it before you look for the planning page or read the code: its first step finds them."
 ---
 
 # brief
