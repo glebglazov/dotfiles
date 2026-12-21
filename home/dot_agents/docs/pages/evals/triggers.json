@@ -13,6 +13,11 @@
   {"skill": "propose", "query": "how should we change the pages eval runner so each case runs 3 times and reports the spread? lay out the options for me"},
   {"skill": "propose", "query": "Goal: one error with one Try again when a Host is unreachable in muxify-mobile. what's the plan?"},
 
+  {"skill": "brief", "query": "all the decisions on the pin-board plan page are answered now. let's build it"},
+  {"skill": "brief", "query": "write the brief for the epochs change we agreed on, before you start coding"},
+  {"skill": "brief", "query": "before you code the gg config move we settled, show me the core abstractions and the new flows on a page so I can confirm"},
+  {"skill": "brief", "query": "we agreed in chat: one script, a gate verdict, no new skill. write that up with diagrams so I can check it before the work"},
+
   {"skill": "debrief", "query": "debrief the last commit in this repo against what I asked for"},
   {"skill": "debrief", "query": "what did my teammate's PR #412 actually change, and does it match its description?"},
   {"skill": "debrief", "query": "you just finished the ios-sim script. show me what you did and whether it matches what I asked for, before I commit"},
