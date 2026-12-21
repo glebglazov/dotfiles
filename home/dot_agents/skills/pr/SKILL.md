@@ -92,8 +92,8 @@ to an existing one, a move away from the existing design. Leave out
 boilerplate that follows a pattern the code already uses many times. Mark
 each by who made it:
 
-- **you:** the human made or approved it, in the planning page, in chat, or
-  in an answer to a question.
+- **you:** the human made or approved it, in the brief, in the planning
+  page, in chat, or in an answer to a question.
 - **agent:** no human made or approved it. These are the asked items done
   differently and what no item asked. Give each its reason.
 

@@ -6,9 +6,10 @@ description: "Use when writing a debrief, or when the user asks what was done in
 # debrief
 
 A **debrief** is a page that shows what was done, why, and the evidence,
-compared with **what was asked**: the source the work answers to. That is a
-planning page and its decided answers, a request in chat ("implement X"), or,
-for work with neither, its commit messages and PR body. This skill finds what
+compared with **what was asked**: the source the work answers to. That is
+the brief of the work, a planning page and its decided answers, a request in
+chat ("implement X"), or, for work with none of them, its commit messages and
+PR body. This skill finds what
 was asked and the evidence. The core, `~/.agents/docs/pages/core.md`, defines
 a page and has the steps that write, check and deliver it.
 
@@ -19,12 +20,15 @@ translated quotations. Preserve code, commands and identifiers exactly.
 ## Steps
 
 1. **Find what was asked.** Look in this order, and use every source that
-   exists: the planning page of this work, in this conversation or in the
-   Lavish folder, with its decided answers; the user's request in this
-   conversation; the commit messages and the PR body. Split it into **asked
-   items**: each decision, requirement and claim, with the ID it has (D1…) or
-   a new one (A1…), and its source. Done when every asked item has an ID and
-   a source.
+   exists: the brief of this work, in this conversation or in the Lavish
+   folder (the page whose header starts with "Brief"), with its `#changes`;
+   when there is no brief, the planning page of this work with its decided
+   answers; the user's request in this conversation; the commit messages and
+   the PR body. Split it into **asked items**: each decision, requirement and
+   claim, with the ID it has (D1…) or a new one (A1…), and its source. With
+   a brief, the asked items are its agreed items that this work covers, and
+   a `you` line in its `#changes` is the human's approval of that change.
+   Done when every asked item has an ID and a source.
 2. **Collect the evidence.** Read the whole diff of the work and the
    project's `GLOSSARY.md` or `CONTEXT.md`. Find the tests that ran in this
    conversation and their output; when none ran, run the tests that cover the
@@ -50,7 +54,9 @@ translated quotations. Preserve code, commands and identifiers exactly.
    reading). Error detection goes in that table as a judged row: would a
    failure in production be noticed, and does the diff swallow an error. When
    the work is not the user's own, give the signals and the axes, and leave
-   out the verdict. Write 2–3
+   out the verdict. With a brief, link it at the top and leave its model to
+   it: show an abstraction or a flow only where the code differs from the
+   brief, and say "as in the brief" where it does not. Write 2–3
    prediction questions about what changed, the ones a reviewer must answer
    before a merge. Done when each
    section has one claim as its heading and one view from the core's Views,
