@@ -8,9 +8,7 @@ description: "Use when writing an explainer, or when the user asks to explain or
 An **explainer** is a page that gives the reader a correct model of how
 something works. This skill finds the facts and plans the sections. The core,
 `~/.agents/docs/pages/core.md`, defines a page and has the steps that write,
-check and deliver it. The `propose` skill plans a change on a page that builds
-on the explainer, the `brief` skill records the solution we agreed, and the
-`debrief` skill shows what a change did.
+check and deliver it.
 
 ## Steps
 

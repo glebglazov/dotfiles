@@ -5,9 +5,9 @@ Usage: triggers [--runs N] [--jobs N] [--model ID] [index ...]
 
 Sends each request of triggers.json to a headless Claude session, with all of
 the user's skills installed, and records the skills it loads. A run ends when
-it loads explain, propose, brief or debrief, after 8 tool calls, or after 2 minutes.
-A request passes when every run starts its expected skill, or, for a request
-with skill null, none of the four. Results go to
+it loads a page skill (a skill whose SKILL.md links the pages core), after 8
+tool calls, or after 2 minutes. A request passes when every run starts its
+expected skill, or, for a request with skill null, no page skill. Results go to
 ~/.cache/pages-evals/triggers-<time>.tsv.
 """
 import argparse
@@ -21,7 +21,8 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME", pathlib.Path.home() / ".cache")) / "pages-evals"
-VERBS = {"explain", "propose", "brief", "debrief"}
+SKILLS = pathlib.Path.home() / ".agents/skills"
+VERBS = {p.parent.name for p in SKILLS.glob("*/SKILL.md") if "docs/pages/core.md" in p.read_text()}
 MAX_TOOLS, TIMEOUT = 8, 120
 
 

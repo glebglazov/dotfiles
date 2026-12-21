@@ -10,12 +10,10 @@ reader its [decisions](#decisions). This skill finds the facts, the plan and
 the decisions. The core, `~/.agents/docs/pages/core.md`, defines a page and
 has the steps that write, check and deliver it.
 
-Understand first, then decide: explain → propose → brief → the work →
-debrief. The reader gets a correct model of the system from an explainer, and
-decides on a planning page that builds on it. A decision made on a wrong model
-is hard to undo, and deciding while the model is still forming costs
-attention. The brief then records only what was agreed, and the debrief
-checks the work against it.
+Understand first, then decide. The reader gets a correct model of the
+system from an explainer, and decides on a planning page that builds on it. A
+decision made on a wrong model is hard to undo, and deciding while the model
+is still forming costs attention.
 
 ## Steps
 

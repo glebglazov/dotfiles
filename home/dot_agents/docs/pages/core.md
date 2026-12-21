@@ -1,10 +1,10 @@
 # Pages: the core
 
 A **page** is one HTML page, delivered through Lavish, that gives the reader a
-correct model of something. Each verb skill (`explain`, `propose`, `brief`,
-`debrief`) finds its facts and plans its sections by its own steps. Then it
-writes, checks and delivers the page by the steps here. Each point on a page uses the
-**view** that shows it best (see [Views](#views)) and follows the
+correct model of something. Each **verb skill**, a skill that links this
+core, finds its facts and plans its sections by its own steps. Then it
+writes, checks and delivers the page by the steps here. Each point on a page
+uses the **view** that shows it best (see [Views](#views)) and follows the
 [design rules](#design-rules), and every view works on a phone.
 
 A **prediction question** is a question that a reader with the correct model
