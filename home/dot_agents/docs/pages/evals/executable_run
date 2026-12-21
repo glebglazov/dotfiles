@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the evals of the page skills (explain, propose, debrief).
+"""Runs the evals of the page skills: the skills that link the pages core.
 
 Usage: run [--jobs N] [--budget USD] [case-name ...]
 
