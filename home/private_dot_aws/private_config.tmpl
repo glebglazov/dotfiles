@@ -6,13 +6,5 @@ region = eu-central-1
 credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials aws-personal
 {{ end -}}
 {{ if .work -}}
-[profile tds]
-region = us-east-1
-credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials aws
-[profile tds-abc]
-region = us-east-1
-credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials aws-abc
-[profile tds-admin]
-region = us-east-1
-credential_process = {{ .chezmoi.homeDir }}/.local/bin/vakhter aws credentials aws-admin
+{{ template "tds/aws-profiles.tmpl" (dict "homeDir" .chezmoi.homeDir "tdsTool" "aws") -}}
 {{ end -}}

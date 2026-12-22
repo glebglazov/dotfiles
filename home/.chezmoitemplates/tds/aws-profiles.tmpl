@@ -1,0 +1,9 @@
+[profile tds]
+region = us-east-1
+credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials {{ .tdsTool }}
+[profile tds-abc]
+region = us-east-1
+credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials aws-abc
+[profile tds-admin]
+region = us-east-1
+credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials aws-admin
