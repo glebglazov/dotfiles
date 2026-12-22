@@ -1,0 +1,6 @@
+{{/* The AWS config of a work repo whose Terraform calls IAM: its tds profile gets MFA keys from aws-admin. Its envrc points AWS_CONFIG_FILE here. */ -}}
+{{ if .work -}}
+[default]
+region = us-east-1
+{{ template "tds/aws-profiles.tmpl" (dict "homeDir" .chezmoi.homeDir "tdsTool" "aws-admin") -}}
+{{ end -}}
