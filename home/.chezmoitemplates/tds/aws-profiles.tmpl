@@ -7,3 +7,13 @@ credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials aws-abc
 [profile tds-admin]
 region = us-east-1
 credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials aws-admin
+# The profile names that aws_terraform stacks use to read other accounts' state.
+[profile tds-puzzle-play]
+region = us-east-1
+credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials aws-abc
+[profile tdg]
+region = us-east-1
+credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials aws-cross-account/tdg
+[profile zm]
+region = us-east-1
+credential_process = {{ .homeDir }}/.local/bin/vakhter aws credentials aws-cross-account/zm
