@@ -93,6 +93,10 @@ keybindings:
   find_in_pane: []
   # Switches an Agent's Pane between the Chat View and the Terminal View.
   toggle_chat_view: ctrl+cmd+c
+  # In the held Sidebar peek (double tap Control), [ and ] step through the
+  # cards, as ⌘⇧[ and ⌘⇧] do outside it.
+  peek_prev_card: left_bracket
+  peek_next_card: right_bracket
 
 # Go to… takes the key from Ghostty's pop project binding (cmd+p), but only
 # inside Muxify.
