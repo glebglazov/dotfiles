@@ -2,5 +2,5 @@
 {{ if .work -}}
 [default]
 region = us-east-1
-{{ template "tds/aws-profiles.tmpl" (dict "homeDir" .chezmoi.homeDir "tdsTool" "aws-admin") -}}
+{{ includeTemplate (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/aws-work-profiles.tmpl") (dict "homeDir" .chezmoi.homeDir "tdsTool" "aws-admin") -}}
 {{ end -}}
