@@ -33,3 +33,5 @@ Host github-obsidian-backup
 {{- if eq .chezmoi.os "darwin" }}
   UseKeychain yes
 {{- end }}
+
+{{ includeTemplate (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/ssh-vcdr.conf") . | trim }}
