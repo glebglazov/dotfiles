@@ -73,7 +73,7 @@ This is a **chezmoi dotfiles repository** that manages a comprehensive developme
 ### Machine Detection and Configuration
 - Automatic detection of work vs personal vs remote machines via computer name
 - Machine-specific configurations using chezmoi data variables
-- Work machine: `macbook-tds`
+- Work machines: `macbook-tds`, `macbook-m5p-gleb`, `macbook-m2p-gleb`
 - Personal machine: `macbook-personal`
 - Remote machine: `hetzner-workbench`
 
