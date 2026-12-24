@@ -23,6 +23,9 @@ POLICY_DIR="{{ .chezmoi.homeDir }}/.config/vakhter/policy.d"
 SOCKET="/run/vakhter/vakhter.sock"
 {{- end }}
 
+# chezmoi runs this again when the gateway appears, because this line changes:
+# gateway socket: {{ stat (ternary "/Library/Application Support/vakhter/run/vakhter.sock" "/run/vakhter/vakhter.sock" (eq .chezmoi.os "darwin")) | not | not }}
+
 VAKHTER="$(command -v vakhter || true)"
 for candidate in "{{ .chezmoi.homeDir }}/.local/bin/vakhter" /usr/local/libexec/vakhter/vakhter; do
   if [ -z "$VAKHTER" ] && [ -x "$candidate" ]; then

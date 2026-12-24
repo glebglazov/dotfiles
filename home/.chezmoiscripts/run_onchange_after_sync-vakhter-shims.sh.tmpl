@@ -6,6 +6,8 @@ set -euo pipefail
 # vakhter in its shims folder, which vakhter shell-init puts first on PATH. A shim runs
 # its command under vakhter run when the gateway is up, and plain when it is
 # not. chezmoi runs this again when the list changes.
+# chezmoi runs this again when vakhter appears, because this line changes:
+# vakhter installed: {{ or (lookPath "vakhter") (stat (joinPath .chezmoi.homeDir ".local/bin/vakhter")) (stat "/usr/local/libexec/vakhter/vakhter") | not | not }}
 VAKHTER="$(command -v vakhter || true)"
 for candidate in "{{ .chezmoi.homeDir }}/.local/bin/vakhter" /usr/local/libexec/vakhter/vakhter; do
   if [ -z "$VAKHTER" ] && [ -x "$candidate" ]; then

@@ -1,0 +1,47 @@
+{{- /* The first install of vakhter on a work machine: build it, then set up its
+       gateway. Upgrades stay with `make deploy` in the vakhter checkout.
+       chezmoi runs a run_onchange script again only when its text changes, so
+       the state below is part of the text: the script runs on each apply that
+       finds a step missing, and renders empty, so does not run, once all is
+       there. The two vakhter scripts after this one run in the same apply. */ -}}
+{{- $bin := joinPath .chezmoi.homeDir ".local/bin/vakhter" -}}
+{{- $socket := ternary "/Library/Application Support/vakhter/run/vakhter.sock" "/run/vakhter/vakhter.sock" (eq .chezmoi.os "darwin") -}}
+{{- $installed := or (lookPath "vakhter") (stat $bin) (stat "/usr/local/libexec/vakhter/vakhter") | not | not -}}
+{{- $gateway := stat $socket | not | not -}}
+{{- $tailnet := output "sh" "-c" "tailscale status --json 2>/dev/null | jq -r '.MagicDNSSuffix // empty' 2>/dev/null || true" | trim -}}
+{{- if and .work (or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux")) (not (and $installed $gateway)) -}}
+#!/bin/bash
+set -euo pipefail
+
+# vakhter installed: {{ $installed }}
+# gateway socket: {{ $gateway }}
+# tailnet: {{ $tailnet | default "not connected" }}
+
+SRC="{{ .chezmoi.homeDir }}/Dev/personal/vakhter"
+BIN="{{ $bin }}"
+MISE="{{ .chezmoi.homeDir }}/.local/bin/mise"
+
+{{ if not $installed -}}
+echo "Building vakhter from $SRC ..."
+[ -d "$SRC/.git" ] || git clone https://github.com/glebglazov/vakhter.git "$SRC"
+# Go comes from mise, and no other script installs it before this one.
+"$MISE" install go
+(cd "$SRC" && "$MISE" exec go -- go build -trimpath -o bin/vakhter ./cmd/vakhter)
+install -d "$(dirname "$BIN")"
+install -m 755 "$SRC/bin/vakhter" "$BIN"
+{{ else -}}
+BIN="$(command -v vakhter || echo "$BIN")"
+{{ end }}
+{{ if not $tailnet -}}
+echo "Tailscale is not connected, so the vakhter gateway is not set up yet." >&2
+echo "Connect Tailscale (tailscale up) and run chezmoi apply again." >&2
+{{ else -}}
+# The passkey address is the tailnet, as on the other gateways, so the one
+# passkey on the phone signs here too. Setup asks for sudo, Touch ID and the
+# phone, and a rerun repairs a half-done setup.
+echo "Setting up the vakhter gateway (sudo) ..."
+sudo "$BIN" setup --approve-rp-id "{{ $tailnet }}"
+echo "Next: add this gateway's key to literal_private/vakhter-policy/gateways.yaml." >&2
+echo "vakhter status shows it as 'gateway key'." >&2
+{{ end -}}
+{{ end -}}
