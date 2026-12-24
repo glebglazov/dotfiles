@@ -50,7 +50,6 @@
   "keychain"
   "kubectl"
   "lazygit"
-  "lazyjj"
   "lefthook"
   "libffi"
   "libfido2"
@@ -152,10 +151,12 @@
   "monodraw"
 -}}
 
-{{- /* tflint: Homebrew removed it (BUSL license), and mise installs it now. */ -}}
+{{- /* tflint: Homebrew removed it (BUSL license), and mise installs it now.
+       lazyjj: Homebrew disabled it (it does not build), and mise installs it now. */ -}}
 {{- $cleanup_list = list
   "karabiner-elements"
   "tflint"
+  "lazyjj"
 -}}
 
 {{- /* Optional package lists from the private submodule's .chezmoidata.
