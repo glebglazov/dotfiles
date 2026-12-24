@@ -5,5 +5,5 @@ set -eufo pipefail
 # config hash: {{ include "private_dot_config/obsidian/dot_vimrc" | sha256sum }}
 echo "Running obsidian vimrc configuration copy..."
 
-dir_name=$OBSIDIAN_VAULT_PATH
+dir_name="{{ .obsidianVaultPath | replace "~" .chezmoi.homeDir }}"
 [[ -d "$dir_name" ]] && cp ~/.config/obsidian/.vimrc "$dir_name/obsidian.vimrc" || echo "\033[0;31mNo Obsidian vault found"
