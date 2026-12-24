@@ -1,0 +1,9 @@
+{{- /* Claude Code comes from its native installer, which keeps it up to date by
+       itself. The `claude` cask is the desktop app, not Claude Code. This
+       renders empty, and so does not run, when Claude Code is in place. */ -}}
+{{- if not (stat (joinPath .chezmoi.homeDir ".local/bin/claude")) -}}
+#!/bin/bash
+set -euo pipefail
+
+curl -fsSL https://claude.ai/install.sh | bash
+{{ end -}}
