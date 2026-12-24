@@ -4,12 +4,12 @@
 {{- $computerName := "" -}}
 
 {{- if (eq .chezmoi.os "darwin") -}}
-{{-   $computerName = output "scutil" "--get" "ComputerName" | trim -}}
+{{-   $computerName = output "scutil" "--get" "ComputerName" | trim | trimSuffix ".local" -}}
 {{- else -}}
 {{-   $computerName = .chezmoi.hostname -}}
 {{- end -}}
 
-{{- if (eq $computerName "macbook-tds") -}}
+{{- if (has $computerName (list "macbook-tds" "macbook-m5p-gleb" "macbook-m2p-gleb")) -}}
 {{-   $work = true -}}
 {{- else if (eq $computerName "macbook-personal") -}}
 {{-   $personal = true -}}
