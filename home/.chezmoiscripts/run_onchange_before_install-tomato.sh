@@ -4,6 +4,10 @@ set -eu
 command -v tomato >/dev/null && exit 0
 
 if [ "$(uname -s)" != Linux ]; then
+    # Homebrew loads a third-party tap's formula only once it is trusted.
+    if brew trust --help >/dev/null 2>&1; then
+        brew trust --formula ceejbot/tap/tomato
+    fi
     brew install ceejbot/tap/tomato
     exit 0
 fi

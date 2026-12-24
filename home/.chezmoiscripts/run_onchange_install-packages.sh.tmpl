@@ -182,6 +182,27 @@ brew untap homebrew/autoupdate 2>/dev/null || true
 {{ range $taps }}
 brew tap {{ . }}
 {{ end  }}
+{{- /* Packages named <user>/<tap>/<name> come from third-party taps. */ -}}
+{{- $tap_formulae := list -}}
+{{- range concat $mass_brew $linux_brew $darwin_brew -}}
+{{-   if regexMatch "^[^/]+/[^/]+/[^/]+$" . }}{{ $tap_formulae = append $tap_formulae . }}{{ end -}}
+{{- end -}}
+{{- $tap_casks := list -}}
+{{- range $casks -}}
+{{-   if regexMatch "^[^/]+/[^/]+/[^/]+$" . }}{{ $tap_casks = append $tap_casks . }}{{ end -}}
+{{- end }}
+
+# Homebrew ignores the formulae and casks of a third-party tap until they
+# are trusted, so a new Mac cannot install them. Trust only the ones
+# installed here, not whole taps. An older brew has no trust command.
+if brew trust --help >/dev/null 2>&1; then
+{{- if $tap_formulae }}
+  brew trust --formula {{ $tap_formulae | join " " }}
+{{- end }}
+{{- if and (eq .chezmoi.os "darwin") $tap_casks }}
+  brew trust --cask {{ $tap_casks | join " " }}
+{{- end }}
+fi
 
 brew install {{ $mass_brew | join " " }}
 
