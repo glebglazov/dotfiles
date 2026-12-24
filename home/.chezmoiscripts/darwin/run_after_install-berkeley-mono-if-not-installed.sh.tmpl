@@ -1,24 +1,35 @@
 {{ if (eq .chezmoi.os "darwin") -}}
 
 #!/bin/bash
+set -euo pipefail
 
+# The font folder is the mark that the font is installed, and this script
+# runs on every apply. So the folder appears only as the last step, after
+# the download and the copy worked: a failed run leaves nothing, and the next
+# apply tries again.
 FONT_DIR="$HOME/.local/fonts/BerkeleyMono"
 
-# Check if folder exists
 if [ -d "$FONT_DIR" ]; then
     exit 0
 fi
 
-# Create directory and download
-mkdir -p "$FONT_DIR"
-op read {{ .berkeleyMonoOnepasswordPath }} -o /tmp/berkeley_fonts.zip -f
-unzip /tmp/berkeley_fonts.zip -d "$FONT_DIR"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
 
-# Install fonts (copy to macOS font directory)
-cp "$FONT_DIR"/*.{ttf,otf} "$HOME/Library/Fonts/" 2>/dev/null
+op read {{ .berkeleyMonoOnepasswordPath }} -o "$tmp/berkeley_fonts.zip" -f
+unzip -q "$tmp/berkeley_fonts.zip" -d "$tmp/fonts"
 
-# Cleanup
-rm /tmp/berkeley_fonts.zip
+shopt -s nullglob
+fonts=("$tmp/fonts"/*.ttf "$tmp/fonts"/*.otf)
+if [ ${#fonts[@]} -eq 0 ]; then
+    echo "No .ttf or .otf files at the top of the Berkeley Mono zip." >&2
+    exit 1
+fi
+mkdir -p "$HOME/Library/Fonts"
+cp "${fonts[@]}" "$HOME/Library/Fonts/"
+
+mkdir -p "$(dirname "$FONT_DIR")"
+mv "$tmp/fonts" "$FONT_DIR"
 
 echo "Fonts installed"
 

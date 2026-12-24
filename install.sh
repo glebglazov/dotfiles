@@ -29,6 +29,8 @@ if [ -S "$op_agent" ] && ! ssh-add -l >/dev/null 2>&1; then
   export SSH_AUTH_SOCK="$op_agent"
 fi
 
-git -C "$script_dir" submodule update --init
+# Only the first run clones the submodule. A later run would check out the
+# commit that this repository records, and move a submodule that is ahead.
+[ -e "$script_dir/home/literal_private/.git" ] || git -C "$script_dir" submodule update --init
 # exec: replace current process with chezmoi init
 exec "$chezmoi" init --apply "--source=$script_dir"
