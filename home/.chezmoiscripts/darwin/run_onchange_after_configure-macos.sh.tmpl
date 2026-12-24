@@ -53,6 +53,17 @@ launchctl unload -w /System/Library/LaunchAgents/com.apple.notificationcenterui.
 # (!!! IDK if that works !!!) Disable shortcuts for Spotlight search
 # defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 "{ enabled = 0; value = { parameters = (32, 49, 1048576); type = standard; }; }"
 
+# Free Command+Shift+3, 4 and 5 from the macOS screenshots: CleanShot takes them.
+# The value is XML because "enabled" must be a real boolean.
+# Each entry: hotkey ID, character code, key code.
+for hotkey in "28 51 20" "30 52 21" "184 53 23"; do
+  read -r id char key <<< "$hotkey"
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$id" \
+    "<dict><key>enabled</key><false/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>$char</integer><integer>$key</integer><integer>1179648</integer></array></dict></dict>"
+done
+# Load the hotkeys now, without a new login
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
 # (!!! DOESN'T WORK STILL !!!) Mission Control - Switch to Desktop [1-8] to Command+[1-8]
 # defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 118 "{ enabled = 1; value = { parameters = (49, 18, 1048576); type = standard; }; }"
 # defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 119 "{ enabled = 1; value = { parameters = (50, 19, 1048576); type = standard; }; }"
