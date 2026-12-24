@@ -13,7 +13,7 @@ window-colorspace       = display-p3
 # and skips NSBeep on macOS. Sends the usual ESC byte (\x1b) to the terminal.
 keybind = escape=text:\x1b
 
-font-family       = TX-02
+font-family       = BerkeleyMono Nerd Font Mono
 font-style-italic = Regular
 font-size         = 16
 font-thicken      = true
