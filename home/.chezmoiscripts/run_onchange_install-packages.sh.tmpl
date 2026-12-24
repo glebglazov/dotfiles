@@ -8,7 +8,7 @@
 
 {{ $taps = list
   "hashicorp/tap"
-  "homebrew/autoupdate"
+  "domt4/autoupdate"
 -}}
 
 {{ $mass_brew = list
@@ -23,7 +23,6 @@
   "cask"
   "cloc"
   "cmake"
-  "codex"
   "coreutils"
   "d2"
   "devcontainer"
@@ -87,7 +86,6 @@
   "sqlite"
   "syncthing"
   "terrascan"
-  "tflint"
   "tig"
   "tmux"
   "todoist-cli"
@@ -106,6 +104,7 @@
   "claude"
   "chatgpt"
   "cleanshot"
+  "codex"
   "discord"
   "fantastical"
   "font-hack-nerd-font"
@@ -153,8 +152,10 @@
   "monodraw"
 -}}
 
+{{- /* tflint: Homebrew removed it (BUSL license), and mise installs it now. */ -}}
 {{- $cleanup_list = list
   "karabiner-elements"
+  "tflint"
 -}}
 
 {{- /* Optional package lists from the private submodule's .chezmoidata.
@@ -174,6 +175,10 @@ set -euo pipefail
 
 # brew update
 
+# homebrew/autoupdate moved to domt4/autoupdate, and brew refuses to follow
+# the move by itself, so an old tap is removed before the new one is tapped.
+brew untap homebrew/autoupdate 2>/dev/null || true
+
 {{ range $taps }}
 brew tap {{ . }}
 {{ end  }}
@@ -183,6 +188,10 @@ brew install {{ $mass_brew | join " " }}
 {{ if (eq .chezmoi.os "darwin" | not) -}}
 brew install {{ $linux_brew | join " " }}
 {{ end -}}
+
+# codex moved from a formula to a cask. The old formula's binary would block
+# the cask's, so it goes first.
+brew uninstall --formula codex 2>/dev/null || true
 
 {{ if (eq .chezmoi.os "darwin") -}}
 # --adopt: on a new Mac, an app installed by hand comes under brew and does
