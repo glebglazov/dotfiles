@@ -168,6 +168,10 @@
 
 #!/bin/bash
 
+# A failed brew install stops chezmoi apply here, with brew's error, so the
+# scripts after this one do not fail later on a tool that is missing.
+set -euo pipefail
+
 # brew update
 
 {{ range $taps }}
@@ -181,9 +185,11 @@ brew install {{ $linux_brew | join " " }}
 {{ end -}}
 
 {{ if (eq .chezmoi.os "darwin") -}}
+# --adopt: on a new Mac, an app installed by hand comes under brew and does
+# not fail the install.
 {{ range $casks }}
   echo "brew install --cask {{ . }}"
-  brew install --cask {{ . }}
+  brew install --cask --adopt {{ . }}
 {{ end }}
 
 echo "brew install {{ $darwin_brew | join " " }}"
