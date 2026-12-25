@@ -32,6 +32,14 @@ on-window-detected = [
 
     { if = 'test %{app-bundle-id} = com.anthropic.claudefordesktop', run = 'move-node-to-workspace 8' },
     { if = 'test %{app-bundle-id} = com.openai.codex', run = 'move-node-to-workspace 8' },
+
+    # These help the app in use, so they open on the current workspace
+    { if = 'test %{app-bundle-id} = com.apple.finder', run = 'layout floating' },
+    { if = 'test %{app-bundle-id} = com.1password.1password', run = 'layout floating' },
+    { if = 'test %{app-bundle-id} = com.okta.mobile', run = 'layout floating' },
+
+    # Every other app. The first match ends the list, so this rule stays last.
+    { if = 'true', run = 'move-node-to-workspace 8' },
 ]
 
 # Command+number opens the main app of a workspace, and Command+Shift+number
