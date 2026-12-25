@@ -68,7 +68,6 @@
   "nvim"
   "openclaw/tap/gogcli"
   "openjdk"
-  "openmtp"
   "overmind"
   "pkg-config"
   "playwright-cli"
@@ -111,9 +110,11 @@
   "ghostty@tip"
   "hiddenbar"
   "microsoft-teams"
+  "monodraw"
   "mouseless"
   "nordvpn"
   "obsidian"
+  "openmtp"
   "ollama"
   "orbstack"
   "raycast"
@@ -133,7 +134,7 @@
   }}
 {{- else if (eq .work true) -}}
   {{ $casks = concat $casks (list
-       "cursor"
+       "grok-build-app"
        "nikitabobko/tap/aerospace"
        "postman"
        "slack"
@@ -148,9 +149,7 @@
   "zsh"
 -}}
 
-{{- $darwin_brew = list
-  "monodraw"
--}}
+{{- $darwin_brew = list -}}
 
 {{- /* tflint: Homebrew removed it (BUSL license), and mise installs it now.
        lazyjj: Homebrew disabled it (it does not build), and mise installs it now. */ -}}
@@ -218,11 +217,17 @@ brew install {{ $linux_brew | join " " }}
 brew uninstall --formula codex 2>/dev/null || true
 
 {{ if (eq .chezmoi.os "darwin") -}}
+# Install each app once. brew install upgrades an app that brew already
+# lists, and that upgrade stops this script when brew's record of the app is
+# stale: the app was removed by hand, or an earlier upgrade failed. Apps update
+# themselves, or through the autoupdate tap.
 # --adopt: on a new Mac, an app installed by hand comes under brew and does
 # not fail the install.
 {{ range $casks }}
+if ! brew list --cask {{ . }} >/dev/null 2>&1; then
   echo "brew install --cask {{ . }}"
   brew install --cask --adopt {{ . }}
+fi
 {{ end }}
 {{ if .work }}
 # Okta Verify can come from the App Store or the company's device management.
@@ -233,8 +238,10 @@ if [ ! -d "/Applications/Okta Verify.app" ]; then
   brew install --cask okta-verify
 fi
 {{ end }}
+{{ if $darwin_brew -}}
 echo "brew install {{ $darwin_brew | join " " }}"
 brew install {{ $darwin_brew | join " " }}
+{{ end -}}
 {{ end -}}
 
 {{ if (len $pin_list | gt 0) -}}
