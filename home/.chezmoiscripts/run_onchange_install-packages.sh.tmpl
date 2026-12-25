@@ -224,7 +224,15 @@ brew uninstall --formula codex 2>/dev/null || true
   echo "brew install --cask {{ . }}"
   brew install --cask --adopt {{ . }}
 {{ end }}
-
+{{ if .work }}
+# Okta Verify can come from the App Store or the company's device management.
+# Its cask is a pkg, which would replace that copy, so only a Mac without it
+# gets the cask.
+if [ ! -d "/Applications/Okta Verify.app" ]; then
+  echo "brew install --cask okta-verify"
+  brew install --cask okta-verify
+fi
+{{ end }}
 echo "brew install {{ $darwin_brew | join " " }}"
 brew install {{ $darwin_brew | join " " }}
 {{ end -}}
