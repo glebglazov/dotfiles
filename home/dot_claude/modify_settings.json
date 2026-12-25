@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
 # chezmoi modify_ script for ~/.claude/settings.json
 #
-# Why a modify_ script instead of a static template: this file has two owners.
-# pop owns its status hooks (pop pane set-status / set-topic), installed and
-# kept current by `pop integrate claude` — never hand-maintained here, so they
-# can't drift. chezmoi owns everything else (the rtk Bash hook, editor
-# settings, permission denies, and disable flags). A modify_ script lets chezmoi
-# merge ONLY its keys into whatever is on disk, leaving pop's hooks untouched.
-# Both sides are non-destructive mergers, so neither clobbers the other
-# regardless of who writes last.
+# Why a modify_ script instead of a static template: Claude Code and other
+# tools also write to this file. A modify_ script lets chezmoi set ONLY its
+# keys in whatever is on disk.
 #
 # chezmoi pipes the current file to stdin; our stdout becomes the new file.
 set -euo pipefail
@@ -65,7 +60,12 @@ printf '%s' "$input" | jq --arg pstack_marketplace "$HOME/.claude/pstack-marketp
     # its own model only to refresh a 3-5 word status in the agents panel.
     # Claude Code reads it from 2.1.318, and only the exact value "1".
     | .env.CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES = "1"
-    # ---- chezmoi-owned rtk Bash hook: ensure present exactly once, leave pop hooks intact ----
+    # ---- drop the status hooks that pop installed here ----
+    | .hooks = ((.hooks // {})
+        | map_values(map(.hooks |= map(select((.command // "") | startswith("pop pane ") | not)))
+            | map(select(.hooks | length > 0)))
+        | with_entries(select(.value | length > 0)))
+    # ---- chezmoi-owned rtk Bash hook: ensure present exactly once ----
     | .hooks.PreToolUse = (
         (.hooks.PreToolUse // []) as $pre
         | if ([$pre[].hooks[]?.command] | index("rtk hook claude"))
