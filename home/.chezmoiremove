@@ -29,3 +29,5 @@ private/mac-disk-audit/mac-build-clean
 .agents/skills/to-spec
 .agents/skills/to-tasks
 .agents/skills/wayfinder
+.my_zsh_plugins/functions/cdp.sh
+.my_zsh_plugins/functions/codex.sh
