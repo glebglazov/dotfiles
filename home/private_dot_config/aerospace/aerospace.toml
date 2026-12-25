@@ -1,0 +1,61 @@
+config-version = 2
+start-at-login = true
+auto-reload-config = true
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8"]
+
+# The first rule floats every window, so AeroSpace only sorts windows into
+# workspaces and never tiles them. The other rules give each app its workspace.
+on-window-detected = [
+    { if = 'true', check-further-callbacks = true, run = 'layout floating' },
+
+    { if = 'test %{app-bundle-id} = us.zoom.xos', run = 'move-node-to-workspace 1' },
+    { if = 'test %{app-bundle-id} = com.nordvpn.macos', run = 'move-node-to-workspace 1' },
+
+    { if = 'test %{app-bundle-id} = com.flexibits.fantastical2.mac', run = 'move-node-to-workspace 2' },
+    { if = 'test %{app-bundle-id} = com.todoist.mac.Todoist', run = 'move-node-to-workspace 2' },
+
+    { if = 'test %{app-bundle-id} = dev.muxify.shell', run = 'move-node-to-workspace 3' },
+    { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = 'move-node-to-workspace 3' },
+    { if = 'test %{app-bundle-id} = com.glebglazov.ghostty-personal', run = 'move-node-to-workspace 3' },
+    { if = 'test %{app-bundle-id} = com.glebglazov.ghostty-work', run = 'move-node-to-workspace 3' },
+    { if = 'test %{app-bundle-id} = com.t3tools.t3code', run = 'move-node-to-workspace 3' },
+
+    { if = 'test %{app-bundle-id} = com.ardia.browser', run = 'move-node-to-workspace 4' },
+
+    { if = 'test %{app-bundle-id} = com.tinyspeck.slackmacgap', run = 'move-node-to-workspace 5' },
+    { if = 'test %{app-bundle-id} = com.apple.mail', run = 'move-node-to-workspace 5' },
+
+    { if = 'test %{app-bundle-id} = md.obsidian', run = 'move-node-to-workspace 6' },
+
+    { if = 'test %{app-bundle-id} = ru.keepcoder.Telegram', run = 'move-node-to-workspace 7' },
+    { if = 'test %{app-bundle-id} = net.whatsapp.WhatsApp', run = 'move-node-to-workspace 7' },
+
+    { if = 'test %{app-bundle-id} = com.anthropic.claudefordesktop', run = 'move-node-to-workspace 8' },
+    { if = 'test %{app-bundle-id} = com.openai.codex', run = 'move-node-to-workspace 8' },
+]
+
+# Command+number opens the main app of a workspace, and Command+Shift+number
+# the second one. The focus takes the workspace with it.
+[mode.main.binding]
+cmd-1 = 'exec-and-forget open -a zoom.us'
+cmd-2 = 'exec-and-forget open -a Fantastical'
+cmd-shift-2 = 'exec-and-forget open -a Todoist'
+cmd-3 = 'exec-and-forget open -a Muxify'
+cmd-4 = 'exec-and-forget open -a Ardia'
+cmd-5 = 'exec-and-forget open -a Slack'
+cmd-shift-5 = 'exec-and-forget open -a Mail'
+cmd-6 = 'exec-and-forget open -a Obsidian'
+cmd-7 = 'exec-and-forget open -a Telegram'
+cmd-shift-7 = 'exec-and-forget open -a WhatsApp'
+cmd-8 = 'exec-and-forget open -a Claude'
+cmd-shift-8 = 'exec-and-forget open -a ChatGPT'
+
+# Move the focused window to another workspace
+alt-shift-1 = 'move-node-to-workspace 1'
+alt-shift-2 = 'move-node-to-workspace 2'
+alt-shift-3 = 'move-node-to-workspace 3'
+alt-shift-4 = 'move-node-to-workspace 4'
+alt-shift-5 = 'move-node-to-workspace 5'
+alt-shift-6 = 'move-node-to-workspace 6'
+alt-shift-7 = 'move-node-to-workspace 7'
+alt-shift-8 = 'move-node-to-workspace 8'

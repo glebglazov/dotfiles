@@ -48,6 +48,11 @@ private/Dev/mixed/obsidian_vaults/glebglazov-*
 .config/ImageMagick
 {{ end -}}
 
+# AeroSpace is installed on the work Macs only
+{{ if not (and .work (eq .chezmoi.os "darwin")) -}}
+.config/aerospace
+{{ end -}}
+
 # Headless Obsidian Sync runs only on the remote box; Macs use the desktop app
 {{ if not .remote -}}
 .config/systemd
