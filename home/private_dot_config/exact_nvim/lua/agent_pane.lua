@@ -1,4 +1,4 @@
--- Sending text to a Pop agent pane: pick the pane through the Pop dashboard,
+-- Sending text to an agent in another tmux pane: pick the pane from a list,
 -- then paste the text into it over tmux. Shared by the plain agent message
 -- popup and the review send-preview float.
 local M = {}
@@ -14,96 +14,45 @@ local function message_lines(buf)
   return lines
 end
 
--- Run `pop monitor dashboard --pick` in a terminal float; the picked pane id is
--- the last `%<n>` line the dashboard leaves in the buffer.
+-- Lists every tmux pane but Neovim's own, the most recently used window first.
+-- Claude Code shows its version as the command, so the pane title is in the
+-- list too.
 local function pick_pane(on_pick, on_cancel)
-  local buf = vim.api.nvim_create_buf(false, true)
-  vim.bo[buf].bufhidden = 'wipe'
+  local format = table.concat({
+    '#{window_activity}',
+    '#{pane_id}',
+    '#{session_name}:#{window_index}.#{pane_index}  #{pane_current_command}  #{pane_title}',
+  }, '\t')
+  local result = vim.system({ 'tmux', 'list-panes', '-a', '-F', format }, { text = true }):wait()
 
-  local width = math.min(140, math.floor(vim.o.columns * 0.9))
-  local max_height = math.floor(vim.o.lines * 0.9)
-  local height = math.max(math.min(30, max_height), math.min(10, max_height))
-  local win = vim.api.nvim_open_win(buf, true, {
-    relative = 'editor',
-    row = math.floor((vim.o.lines - height) / 2),
-    col = math.floor((vim.o.columns - width) / 2),
-    width = width,
-    height = height,
-    border = 'rounded',
-    title = ' Pick agent pane ',
-    title_pos = 'center',
-    style = 'minimal',
-  })
-
-  local job_id = vim.fn.jobstart({ 'pop', 'monitor', 'dashboard', '--pick' }, {
-    term = true,
-    on_exit = function(_, code)
-      vim.schedule(function()
-        if not vim.api.nvim_buf_is_valid(buf) then
-          return
-        end
-
-        local pane_id = nil
-        local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-        for i = #lines, 1, -1 do
-          local line = vim.trim(lines[i])
-          if line:match('^%%%d+$') then
-            pane_id = line
-            break
-          end
-        end
-
-        if vim.api.nvim_win_is_valid(win) then
-          vim.api.nvim_win_close(win, true)
-        end
-
-        if code ~= 0 or not pane_id then
-          vim.notify('No agent pane selected', vim.log.levels.WARN)
-          if on_cancel then on_cancel() end
-          return
-        end
-
-        on_pick(pane_id)
-      end)
-    end,
-  })
-
-  if job_id <= 0 then
-    if vim.api.nvim_win_is_valid(win) then
-      vim.api.nvim_win_close(win, true)
+  local panes = {}
+  for line in (result.stdout or ''):gmatch('[^\n]+') do
+    local activity, id, label = line:match('^(%d+)\t(%%%d+)\t(.*)$')
+    if id and id ~= vim.env.TMUX_PANE then
+      table.insert(panes, { activity = tonumber(activity), id = id, label = label })
     end
-    vim.notify('Failed to open Pop dashboard picker', vim.log.levels.ERROR)
+  end
+  table.sort(panes, function(a, b)
+    if a.activity ~= b.activity then return a.activity > b.activity end
+    return a.id < b.id
+  end)
+
+  if result.code ~= 0 or #panes == 0 then
+    vim.notify('No other tmux pane found', vim.log.levels.WARN)
     if on_cancel then on_cancel() end
     return
   end
 
-  vim.cmd('startinsert')
-end
-
-local function send_to_pane(pane_id, message, press_enter)
-  local args = {
-    'pop',
-    'pane',
-    'send',
-    '--pane-id',
-    pane_id,
-    message,
-  }
-  if press_enter then
-    table.insert(args, 'Enter')
-  end
-
-  local result = vim.system(args, { text = true }):wait()
-
-  if result.code ~= 0 then
-    local stderr = vim.trim(result.stderr or '')
-    if stderr ~= '' then
-      return stderr
+  vim.ui.select(panes, {
+    prompt = 'Pick agent pane',
+    format_item = function(pane) return pane.label end,
+  }, function(pane)
+    if pane then
+      on_pick(pane.id)
+    elseif on_cancel then
+      on_cancel()
     end
-    return 'Failed to send message'
-  end
-
-  return nil
+  end)
 end
 
 local function paste_to_pane(pane_id, text, press_enter)
@@ -126,7 +75,10 @@ local function paste_to_pane(pane_id, text, press_enter)
   end
 
   if press_enter then
-    return send_to_pane(pane_id, 'Enter', false)
+    local enter = vim.system({ 'tmux', 'send-keys', '-t', pane_id, 'Enter' }, { text = true }):wait()
+    if enter.code ~= 0 then
+      return 'Failed to press Enter in the pane'
+    end
   end
 
   return nil

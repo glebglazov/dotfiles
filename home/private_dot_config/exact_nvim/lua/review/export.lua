@@ -244,7 +244,7 @@ function M.preview()
   vim.keymap.set('n', '<Esc>', close, { buffer = buf, nowait = true })
 end
 
--- The export, in an editable float that types itself into a Pop agent pane.
+-- The export, in an editable float that types itself into an agent pane.
 function M.send_preview()
   local out, n = M.build()
   if n == 0 then

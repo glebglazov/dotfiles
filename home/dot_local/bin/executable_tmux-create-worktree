@@ -139,9 +139,19 @@ create_worktree() {
         zoxide-index &>/dev/null &
     fi
 
-    # Hand off to pop: derives the session name, creates/attaches the tmux
-    # session, and records the path in project history
-    pop project switch "$abs_path"
+    # Open the worktree in its own tmux session, <parent folder>/<worktree>.
+    # tmux does not allow dots and colons in a session name.
+    local session_name
+    session_name="$(basename "$(dirname "$abs_path")")/$(basename "$abs_path")"
+    session_name="${session_name//[.:]/_}"
+    if ! tmux has-session -t="$session_name" 2>/dev/null; then
+        tmux new-session -ds "$session_name" -c "$abs_path"
+    fi
+    if [[ -n "${TMUX:-}" ]]; then
+        tmux switch-client -t "=$session_name"
+    else
+        tmux attach-session -t "=$session_name"
+    fi
 
     return 0
 }

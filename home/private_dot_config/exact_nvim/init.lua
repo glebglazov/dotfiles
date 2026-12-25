@@ -1413,7 +1413,7 @@ require('review').setup {
 }
 
 vim.keymap.set('n', '<LEADER>as', function() require('agent_pane').message_popup() end,
-  { silent = true, desc = 'Agent: send message to Pop pane' })
+  { silent = true, desc = 'Agent: send message to agent pane' })
 
 -------------------------------------------------
 -- Autogroups — QuickFix

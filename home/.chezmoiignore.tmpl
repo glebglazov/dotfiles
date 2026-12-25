@@ -53,6 +53,11 @@ private/Dev/mixed/obsidian_vaults/glebglazov-*
 .config/aerospace
 {{ end -}}
 
+# pop runs only on the remote box
+{{ if not .remote -}}
+.config/pop
+{{ end -}}
+
 # Headless Obsidian Sync runs only on the remote box; Macs use the desktop app
 {{ if not .remote -}}
 .config/systemd

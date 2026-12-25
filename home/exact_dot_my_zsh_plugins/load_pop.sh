@@ -1,1 +1,0 @@
-eval "$(pop completion zsh)"

@@ -163,7 +163,7 @@ local actions = {
     { mode = 'n', fn = comments.pick, desc = 'Review: list all comments (jump to one)' },
   },
   send = {
-    { mode = 'n', fn = export.send_preview, desc = 'Review: send comments to Pop pane' },
+    { mode = 'n', fn = export.send_preview, desc = 'Review: send comments to agent pane' },
   },
   -- A live grep over the files of the span being read, at the version the
   -- review shows them -- not the working tree's, which the editor's own grep

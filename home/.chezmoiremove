@@ -17,3 +17,15 @@ private/mac-disk-audit/mac-build-clean
 .local/bin/yarn
 .my_zsh_plugins/functions/__vakhter_run.sh
 .local/agent-bin
+.local/bin/pop-status
+.local/bin/membr-pane-status
+.config/membr/hooks.json
+.agents/skills/grill-with-docs
+.agents/skills/grill-with-docs-fast
+.agents/skills/grill-with-map
+.agents/skills/setup-matt-pocock-skills
+.agents/skills/spend-audit
+.agents/skills/tmux-pane
+.agents/skills/to-spec
+.agents/skills/to-tasks
+.agents/skills/wayfinder
