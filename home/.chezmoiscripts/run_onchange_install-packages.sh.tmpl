@@ -58,7 +58,6 @@
   "md5deep"
   "mkdocs"
   "mockery"
-  "mole"
   "mosh"
   "mysql-client@8.0"
   "newrelic-cli"
@@ -150,7 +149,9 @@
   "zsh"
 -}}
 
-{{- $darwin_brew = list -}}
+{{- $darwin_brew = list
+  "mole"
+-}}
 
 {{- /* tflint: Homebrew removed it (BUSL license), and mise installs it now.
        lazyjj: Homebrew disabled it (it does not build), and mise installs it now. */ -}}
