@@ -22,6 +22,9 @@ browser:
 
 # On the Board with the Sidebar rail, the header shows the Active Topic's Windows.
 ui:
+  # A trial: each tmux Pane gets a terminal of its own. tmux then draws no
+  # status line in the App Window.
+  native_panes: true
   status_line:
     enabled: true
   # A short line on the top edge of the Terminal or the Browser, whichever
