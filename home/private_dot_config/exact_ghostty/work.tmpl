@@ -4,5 +4,5 @@ config-file = shared
 {{ if .work -}}
 command = /bin/zsh -l -i -c "tmux new-session -A -s main"
 {{- else -}}
-command = ssh macbook-tds-1 -t 'zsh -l -i -c "tmux new-session -A -s main"'
+command = ssh macbook-m2p-gleb -t 'zsh -l -i -c "tmux new-session -A -s main"'
 {{- end }}
