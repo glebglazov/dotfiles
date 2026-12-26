@@ -44,12 +44,10 @@ Do these steps in this order.
        sudo brew services start tailscale
        tailscale up
 
-7. Apply again, and install the mise tools. On a work Mac, the apply builds
-   vakhter and runs `sudo vakhter setup`, which asks for Touch ID and the
-   passkey on your phone:
+7. Apply again. On a work Mac, the apply builds vakhter and runs
+   `sudo vakhter setup`, which asks for Touch ID and the passkey on your phone:
 
        chezmoi apply
-       mise install
 
 8. On a work Mac, add the new gateway's key to
    `home/literal_private/vakhter-policy/gateways.yaml`. `vakhter status` shows
