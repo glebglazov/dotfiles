@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+# Installs the tools that the mise config names and this machine does not have,
+# so a new pin gives a working command after one apply. chezmoi runs this again
+# when the rendered config changes, because this line changes:
+# mise config: {{ includeTemplate "private_dot_config/exact_mise/config.toml.tmpl" . | sha256sum }}
+#
+# The name sorts after the vakhter scripts: npm tools install through vakhter,
+# and a tool that fails here must not stop the vakhter setup. On a failure,
+# chezmoi reports it and runs this again on the next apply.
+"{{ .chezmoi.homeDir }}/.local/bin/mise" install --yes --cd "{{ .chezmoi.homeDir }}"
