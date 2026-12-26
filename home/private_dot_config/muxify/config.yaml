@@ -25,6 +25,8 @@ ui:
   # A trial: each tmux Pane gets a terminal of its own. tmux then draws no
   # status line in the App Window.
   native_panes: true
+  # I use the keys, so no buttons on the Pane under the pointer.
+  pane_controls: false
   status_line:
     enabled: true
   # A short line on the top edge of the Terminal or the Browser, whichever
