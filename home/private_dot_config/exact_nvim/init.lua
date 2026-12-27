@@ -206,11 +206,14 @@ require('lazy').setup({
         enabled = false,
       },
       lsp = {
-        -- override markdown rendering so that **cmp** and other plugins use **Treesitter**
+        -- override markdown rendering so that hover docs use **Treesitter**
         override = {
           ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
           ["vim.lsp.util.stylize_markdown"] = true,
         },
+        -- Noice opens this popup even when the server answers after insert mode
+        -- ended, and it then stays until the cursor moves. <C-s> asks for it.
+        signature = { auto_open = { enabled = false } },
       },
       -- you can enable a preset for easier configuration
       presets = {
@@ -245,13 +248,6 @@ require('lazy').setup({
       {'williamboman/mason.nvim'},
       {'williamboman/mason-lspconfig.nvim'},
     },
-  },
-  {
-    'saghen/blink.cmp',
-    dependencies = {
-      'rafamadriz/friendly-snippets',
-    },
-    version = '*',
   },
 
   { 'tpope/vim-sleuth' }, -- Heuristic tabstop / softtabstop / etc.
@@ -968,13 +964,11 @@ vim.keymap.set('n', '<LEADER>fp', telescope_find_files)
 
 -- Configure LSP servers using vim.lsp.config (Neovim 0.11+ API)
 -- Must be called BEFORE mason-lspconfig.setup()
-local capabilities = require('blink.cmp').get_lsp_capabilities()
 local on_init = function(client)
   client.server_capabilities.semanticTokensProvider = nil
 end
 
 vim.lsp.config('*', {
-  capabilities = capabilities,
   on_init = on_init,
 })
 
@@ -1045,86 +1039,48 @@ require('mason-lspconfig').setup({
 -- mise-backed ruby_lsp above would never start without this.
 vim.lsp.enable('ruby_lsp')
 
-require('blink.cmp').setup({
-  keymap = {
-    preset = 'default',
-    ['<CR>'] = { 'accept', 'fallback' },
-    ['<Tab>'] = {
-      function(cmp)
-        if cmp.snippet_active() then
-          return cmp.snippet_forward()
-        elseif cmp.is_visible() then
-          local items = cmp.get_items()
-          if items and #items == 1 then
-            return cmp.accept()
-          else
-            return cmp.select_next()
-          end
-        end
-      end,
-      'fallback'
-    },
-    ['<S-Tab>'] = { 'snippet_backward', 'select_prev', 'fallback' },
-    ['<C-u>'] = { 'scroll_documentation_up', 'fallback' },
-    ['<C-d>'] = { 'scroll_documentation_down', 'fallback' },
-  },
+-- Neovim draws this menu itself. A plugin menu is a float that the plugin must
+-- close, and blink.cmp left it open when the cursor went to a buffer where
+-- completion is off.
+--
+-- A buffer has one source: its language server (LspAttach below), or else the
+-- words of the open buffers. The 'o' flag would put both in one menu, but it
+-- asks the server after each character and opens a menu on empty lines.
+vim.opt.autocomplete = true
+vim.opt.complete = { '.', 'w', 'b' }
+vim.opt.completeopt = { 'menuone', 'noselect', 'popup', 'fuzzy' }
 
-  appearance = {
-    use_nvim_cmp_as_default = true,
-    nerd_font_variant = 'mono'
-  },
+local function pum_accept()
+  -- 'noselect' leaves every item unselected, so take the first one, as <CR> did before.
+  return vim.fn.complete_info({ 'selected' }).selected == -1 and '<C-n><C-y>' or '<C-y>'
+end
 
-  sources = {
-    default = { 'lsp', 'path', 'snippets', 'buffer' },
-  },
+vim.keymap.set('i', '<CR>', function()
+  if vim.fn.pumvisible() == 1 then return pum_accept() end
+  -- mini.pairs leaves <CR> alone when it is mapped, so call it here. It loads
+  -- after startup and returns raw key codes.
+  return _G.MiniPairs and vim.fn.keytrans(MiniPairs.cr()) or '<CR>'
+end, { expr = true })
 
-  completion = {
-    accept = {
-      auto_brackets = {
-        enabled = true,
-      },
-    },
-    menu = {
-      draw = {
-        treesitter = { "lsp" },
-      },
-    },
-    documentation = {
-      auto_show = true,
-      -- A zero delay opens the doc window on every keystroke, so the menu and the
-      -- doc window are reconfigured together while the text is still changing. That
-      -- race is what leaves stale menu rows on the screen (blink.cmp #1932). Any
-      -- non-zero delay lets the menu settle before the doc window moves.
-      auto_show_delay_ms = 200,
-    },
-  },
+vim.keymap.set({ 'i', 's' }, '<Tab>', function()
+  if vim.snippet.active({ direction = 1 }) then return '<Cmd>lua vim.snippet.jump(1)<CR>' end
+  if vim.fn.pumvisible() == 0 then return '<Tab>' end
+  return #vim.fn.complete_info({ 'items' }).items == 1 and pum_accept() or '<C-n>'
+end, { expr = true })
 
-  cmdline = {
-    enabled = false,
-  },
+vim.keymap.set({ 'i', 's' }, '<S-Tab>', function()
+  if vim.snippet.active({ direction = -1 }) then return '<Cmd>lua vim.snippet.jump(-1)<CR>' end
+  return vim.fn.pumvisible() == 1 and '<C-p>' or '<S-Tab>'
+end, { expr = true })
 
-  enabled = function()
-    -- Disable in certain buffer types
-    local disabled_filetypes = {
-      'fugitive',
-      'fugitiveblame',
-      'gitcommit',
-      'gitrebase',
-      'help',
-      'TelescopePrompt',
-      'oil',
-    }
+local last_char -- the last character typed in insert mode
+vim.keymap.set('i', '<C-Space>', function()
+  last_char = nil
+  vim.lsp.completion.get()
+end)
 
-    local ft = vim.bo.filetype
-    if vim.tbl_contains(disabled_filetypes, ft) then
-      return false
-    end
-
-    -- Disable in command-line mode
-    return vim.api.nvim_get_mode().mode ~= 'c'
-  end,
-
-})
+-- <C-w> deletes one part of a snake_case name, as the motions do.
+vim.keymap.set('i', '<C-w>', '<Cmd>let &l:iskeyword = get(b:, "normal_iskeyword", &l:iskeyword)<CR><C-w><Cmd>setlocal iskeyword+=_<CR>')
 
 -------------------------------------------------
 -- Autogroups - General
@@ -1143,10 +1099,72 @@ autocmd('VimResized', {
 -- Autogroups — All files
 -------------------------------------------------
 
+-- Completion finds the start of a name with 'iskeyword', which has no '_' here.
+-- Without it, accepting foo_bar after "foo_b" can give "foo_foo_bar".
+local iskeyword_group = augroup('glebglazov-completion-iskeyword', { clear = true })
+autocmd('ModeChanged', {
+  group = iskeyword_group,
+  pattern = '[^i]*:i*',
+  callback = function()
+    vim.b.normal_iskeyword = vim.bo.iskeyword
+    vim.opt_local.iskeyword:append('_')
+  end
+})
+autocmd('ModeChanged', {
+  group = iskeyword_group,
+  pattern = 'i*:[^i]*',
+  callback = function()
+    if vim.b.normal_iskeyword then
+      vim.bo.iskeyword = vim.b.normal_iskeyword
+      vim.b.normal_iskeyword = nil
+    end
+  end
+})
+
+-- Neovim shows a server's late answer even when you typed on, for example past
+-- a space. Close a menu that the last character did not ask for.
+local late_menu_group = augroup('glebglazov-late-completion', { clear = true })
+autocmd('InsertCharPre', {
+  group = late_menu_group,
+  callback = function() last_char = vim.v.char end
+})
+autocmd('CompleteChanged', {
+  group = late_menu_group,
+  callback = function()
+    local wanted = vim.b.completion_chars
+    if not wanted or not last_char or vim.list_contains(wanted, last_char) or last_char:match('%d') then return end
+    vim.schedule(function()
+      if vim.fn.pumvisible() == 1 then vim.api.nvim_feedkeys(vim.keycode('<C-e>'), 'n', false) end
+    end)
+  end
+})
+
+autocmd('FileType', {
+  group = augroup('glebglazov-no-autocomplete', { clear = true }),
+  pattern = { 'fugitive', 'fugitiveblame', 'gitcommit', 'gitrebase', 'help', 'TelescopePrompt', 'oil' },
+  callback = function(event)
+    vim.bo[event.buf].autocomplete = false
+  end
+})
+
 autocmd('LspAttach', {
   group = augroup('lsp-attach', { clear = true }),
   callback = function(event)
     local buffnr = event.buf
+
+    -- Accepting an LSP item then expands its snippet and adds its imports.
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
+    if client and client:supports_method('textDocument/completion', buffnr) then
+      -- The server names only characters such as '.', so add those of a word.
+      local provider = client.server_capabilities.completionProvider
+      if provider then
+        local chars = vim.list_extend(vim.split('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_', ''), provider.triggerCharacters or {})
+        provider.triggerCharacters = vim.list.unique(chars)
+        vim.b[buffnr].completion_chars = provider.triggerCharacters
+      end
+      vim.lsp.completion.enable(true, client.id, buffnr, { autotrigger = true })
+      vim.bo[buffnr].autocomplete = false
+    end
 
     vim.keymap.set('n', 'K', vim.lsp.buf.hover, {buffer = buffnr})
     vim.keymap.set('n', 'gd', vim.lsp.buf.definition, {buffer = buffnr})
@@ -1156,6 +1174,18 @@ autocmd('LspAttach', {
     vim.keymap.set('n', 'gr', vim.lsp.buf.references, {buffer = buffnr})
     vim.keymap.set('n', 'gs', vim.lsp.buf.signature_help, {buffer = buffnr})
     vim.keymap.set('n', 'gl', vim.diagnostic.open_float, {buffer = buffnr})
+  end
+})
+
+-- A server that stops, or fails to start, gives the buffer its words back.
+autocmd('LspDetach', {
+  group = augroup('lsp-detach', { clear = true }),
+  callback = function(event)
+    for _, client in ipairs(vim.lsp.get_clients({ bufnr = event.buf, method = 'textDocument/completion' })) do
+      if client.id ~= event.data.client_id then return end
+    end
+    vim.b[event.buf].completion_chars = nil
+    vim.bo[event.buf].autocomplete = true
   end
 })
 
