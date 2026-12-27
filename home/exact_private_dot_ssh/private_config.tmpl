@@ -17,7 +17,10 @@ Host github.com
 {{- end }}
 
 {{ if .work -}}
-Host hetzner-workbench.tail7b22fc.ts.net macbook-m5p-gleb.tail7b22fc.ts.net macbook-m2p-gleb.tail7b22fc.ts.net
+# The owner SSH agent refuses each agent session. So ssh of an agent keeps the
+# agent that vakhter's ssh shim gives it, where a login waits for my approval.
+# HTTPS_PROXY tells that the shim ran: ~/.zshenv sets SSH_AUTH_SOCK again.
+Match originalhost hetzner-workbench.tail7b22fc.ts.net,macbook-m5p-gleb.tail7b22fc.ts.net,macbook-m2p-gleb.tail7b22fc.ts.net exec "test -z \"$VAKHTER_SESSION$CLAUDECODE\" || test \"$HTTPS_PROXY\" != http://127.0.0.1:7841"
   # An app that Raycast or the Dock starts keeps the socket of macOS's empty
   # ssh-agent from the login. Naming the owner SSH agent here lets Muxify sign,
   # for Hetzner and for the other work Mac.
