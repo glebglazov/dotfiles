@@ -11,7 +11,7 @@ set -euo pipefail
 input="$(cat)"
 [ -z "$input" ] && input='{}'
 
-printf '%s' "$input" | jq --arg pstack_marketplace "$HOME/.claude/pstack-marketplace.json" '
+printf '%s' "$input" | jq --arg pstack_marketplace "$HOME/.claude/pstack-marketplace/.claude-plugin/marketplace.json" '
     # ---- chezmoi-owned editor settings (authoritative) ----
       .tui = "fullscreen"
     | .model = "opus"
