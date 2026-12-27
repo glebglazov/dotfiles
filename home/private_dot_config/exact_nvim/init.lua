@@ -1073,7 +1073,13 @@ require('blink.cmp').setup({
     ['<C-s>'] = { 'show_signature', 'hide_signature', 'fallback' },
   },
 
-  signature = { enabled = true },
+  signature = {
+    enabled = true,
+    -- ruby_lsp asks for the popup after each space, also outside of a call.
+    trigger = { blocked_trigger_characters = { ' ' } },
+    -- The theme is transparent, so without a border the popup looks like code.
+    window = { border = 'rounded' },
+  },
 
   appearance = {
     use_nvim_cmp_as_default = true,
@@ -1165,6 +1171,20 @@ autocmd({ 'BufLeave', 'WinLeave' }, {
         end)
       end
     end
+  end
+})
+
+-- A server can answer for a call that the cursor has left: ruby_lsp shows
+-- upto(limit) in the whole block of 1.upto(5). Keep the popup to the brackets.
+autocmd({ 'CursorMovedI', 'TextChangedI' }, {
+  group = augroup('glebglazov-close-signature', { clear = true }),
+  callback = function()
+    vim.schedule(function()
+      local trigger = require('blink.cmp.signature.trigger')
+      if not trigger.context then return end
+      local first_line = math.max(1, vim.fn.line('.') - 50)
+      if vim.fn.searchpair('(', '', ')', 'bnW', '', first_line) == 0 then trigger.hide() end
+    end)
   end
 })
 
