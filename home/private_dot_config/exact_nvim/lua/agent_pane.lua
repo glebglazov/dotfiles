@@ -90,7 +90,7 @@ function M.text_float(title, width, height)
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = 'wipe'
   vim.bo[buf].filetype = 'markdown'
-  vim.b[buf].completion = false -- blink.cmp honours this: no autocomplete popup in agent/review send boxes
+  vim.bo[buf].autocomplete = false -- no completion menu in agent/review send boxes
 
   local win = vim.api.nvim_open_win(buf, true, {
     relative = 'editor',
