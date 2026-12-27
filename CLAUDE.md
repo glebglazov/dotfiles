@@ -64,6 +64,11 @@ This is a **chezmoi dotfiles repository** that manages a comprehensive developme
 - `tmux-ide-layout` - IDE-like tmux pane arrangements
 - `tmux-sessioniser` & `tmux-windowiser` - Session management utilities
 
+### What stays out of this repository
+This repository is public, and each branch is public from the moment of the push. Put text about my own setup in the private submodule (`home/literal_private`): tailnet names and addresses, SSH hosts, servers, vakhter policy, work hosts. A public template can include it from `chezmoi-includes/` there, as `exact_private_dot_ssh/private_config.tmpl` does.
+
+The pre-push hook (`.githooks/pre-push`) stops a push that has such a name in a commit, a message, a file name or a branch name. The names are in `chezmoi-includes/public-guard.toml` of the submodule. Add a new machine, server or domain there. When the hook stops a push, take the name out of each commit. Do not use `--no-verify`.
+
 ### Security Patterns
 - Private files use `.tmpl` suffix to avoid committing secrets
 - SSH keys and credentials are templated
