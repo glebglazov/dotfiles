@@ -184,6 +184,8 @@ For `ask`, the default, and `when-safe`, the work ends in a mergeable PR:
 3. It is committed and pushed, and its PR is open. Write the body with the
    `pr` skill, so it has the merge assessment and its verdict.
 4. CI is green. Fix the failures that your change caused.
+   When a status whose name starts with `local/` is pending, GitHub does not
+   run it: run `make local-check`, which posts it.
 5. `ask`: stop at the mergeable PR, and I give the go for the merge.
    `when-safe`: squash and merge when the verdict is "✅ rather safe". On
    "👀 look first", stop and give me its reason.
