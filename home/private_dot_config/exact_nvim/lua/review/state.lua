@@ -577,7 +577,7 @@ function M.add(start_line, end_line)
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = 'wipe'
   vim.bo[buf].filetype = 'markdown'
-  vim.bo[buf].autocomplete = false -- no completion menu in the comment box
+  vim.b[buf].completion = false -- blink.cmp honours this: no autocomplete popup in the comment box
   local width = math.min(80, math.floor(vim.o.columns * 0.6))
   -- The cursor is left alone wherever the form lands -- moving it would move
   -- where the walk resumes and where an unselected comment anchors -- so only
