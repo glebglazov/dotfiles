@@ -1,0 +1,5 @@
+#!/bin/sh
+# Turns on the pre-push hook that keeps private names out of this public
+# repository. The path is absolute, so that each worktree uses it too.
+set -eu
+git -C "{{ .chezmoi.workingTree }}" config core.hooksPath "{{ .chezmoi.workingTree }}/.githooks"
