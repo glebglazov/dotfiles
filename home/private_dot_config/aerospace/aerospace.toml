@@ -43,6 +43,15 @@ on-window-detected = [
     { if = 'true', run = 'move-node-to-workspace 8' },
 ]
 
+# An open 1Password window comes along to each workspace, behind the other
+# windows, so a call to 1Password never changes the workspace. The rule above
+# acts only on a new window.
+exec-on-workspace-change = ['/bin/bash', '-c', '''
+for w in $(/opt/homebrew/bin/aerospace list-windows --monitor all --app-bundle-id com.1password.1password --format '%{window-id}'); do
+  /opt/homebrew/bin/aerospace move-node-to-workspace --window-id "$w" "$AEROSPACE_FOCUSED_WORKSPACE"
+done
+''']
+
 # Command+number opens the main app of a workspace, and Command+Shift+number
 # the second one. The focus takes the workspace with it.
 [mode.main.binding]
