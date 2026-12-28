@@ -13,6 +13,7 @@ let shown = [
   "com.superultra.Homerow",
   "glebglazov.vcdr-mac",
   "dev.glebglazov.vakhter",
+  "com.glebglazov.vakhter",
 ]
 
 enum Switch {
