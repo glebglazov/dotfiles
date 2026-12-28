@@ -1,0 +1,61 @@
+{{- /* The icons I do not want in the macOS menu bar. To hide one more, add a
+       line; an app that is not in the list keeps its icon. To get an icon
+       back, take its line out and set its key back by hand. The script holds
+       only the apps this Mac has, so it runs again when one is installed. */ -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{- $steps := list -}}
+{{- $fantastical := joinPath .chezmoi.homeDir "Library/Group Containers/85C27NK92C.com.flexibits.fantastical2.mac/Library/Preferences/85C27NK92C.com.flexibits.fantastical2.mac" -}}
+{{- range list
+  (dict "app" "Todoist"     "hide" "appkit_key com.todoist.mac.Todoist")
+  (dict "app" "ChatGPT"     "hide" "appkit_key com.openai.codex")
+  (dict "app" "Telegram"    "hide" "appkit_key ru.keepcoder.Telegram")
+  (dict "app" "zoom.us"     "hide" "appkit_key us.zoom.xos")
+  (dict "app" "Fantastical" "hide" (printf "own_key %s HideStatusItem true" (quote $fantastical)))
+  (dict "app" "OrbStack"    "hide" "own_key dev.kdrag0n.MacVirt global_showMenubarExtra false")
+  (dict "app" "Raycast"     "hide" "by_hand 'Raycast Settings → Show Raycast in Menu Bar'")
+  (dict "app" "AeroSpace"   "hide" "by_hand 'System Settings → Menu Bar → Allow in the Menu Bar'")
+-}}
+{{-   if stat (printf "/Applications/%s.app" .app) }}{{ $steps = append $steps (printf "app=%s; %s" .app .hide) }}{{ end -}}
+{{- end -}}
+{{- if $steps -}}
+#!/bin/bash
+set -uo pipefail
+
+# The app's own setting. The app sees the change while it runs: OrbStack at
+# once, Fantastical in a minute.
+own_key() { defaults write "$1" "$2" -bool "$3"; } # domain, key, value
+
+running() { pgrep -f "^/Applications/$app.app/Contents/MacOS/" >/dev/null; }
+
+# For an app with no key of its own in its preferences. AppKit keeps the
+# visibility of each icon there and reads it when the app starts, so a running
+# app must start again. "Item-0" is the first icon of an app that gives it no
+# name.
+appkit_key() { # bundle ID
+  local key="NSStatusItem VisibleCC Item-0" restart=false
+  [ "$(defaults read "$1" "$key" 2>/dev/null)" = 0 ] && return
+  # CptHost runs during a Zoom meeting
+  if running && ! { [ "$app" = zoom.us ] && pgrep -x CptHost >/dev/null; }; then
+    osascript -e "with timeout of 10 seconds" -e "tell application id \"$1\" to quit" -e "end timeout" &>/dev/null
+    for _ in {1..20}; do running || break; sleep 0.5; done
+    running || restart=true
+  fi
+  defaults write "$1" "$key" -bool false || return
+  if "$restart"; then
+    open -gj -b "$1"
+  elif running; then
+    echo "$app is still open: its menu bar icon goes when you start it again"
+  fi
+}
+
+by_hand() { echo "Hide the $app menu bar icon by hand: $1"; } # where
+
+# One app that fails does not stop the others. The exit status 1 at the end
+# makes chezmoi run this again on the next apply.
+failed=0
+{{- range $steps }}
+{{ . }} || failed=1
+{{- end }}
+exit "$failed"
+{{ end -}}
+{{- end -}}
