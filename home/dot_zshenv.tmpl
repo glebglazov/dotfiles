@@ -18,6 +18,10 @@ export PATH="$HOME/.local/bin:$PATH"
 if command -v vakhter >/dev/null; then
   eval "$(vakhter shell-init zsh --as gleb)"
 fi
+# A request for my approval shows this name. vakhter runs the command each time,
+# so it is the title of the Topic at that moment. With no Topic it prints nothing,
+# and the request shows the tmux session.
+export VAKHTER_LABEL_COMMAND="muxify topic show --json 2>/dev/null | jq -r '.topic.title // empty'"
 
 {{ if eq .chezmoi.os "darwin" -}}
 export BREW_PREFIX=/opt/homebrew/opt
