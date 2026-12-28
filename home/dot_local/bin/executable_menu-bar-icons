@@ -1,0 +1,237 @@
+#!/usr/bin/swift
+import AppKit
+import ApplicationServices
+
+// The only icons I want in the macOS menu bar. `chezmoi apply` runs this script
+// and it hides every other one. The order here has no effect: macOS remembers
+// the place of each icon itself, so I drag them with Command.
+let shown = [
+  "com.1password.1password",
+  "com.okta.mobile",
+  "com.vorssaint.utils",
+  "pl.maketheweb.cleanshotx",
+  "com.superultra.Homerow",
+  "glebglazov.vcdr-mac",
+  "dev.glebglazov.vakhter",
+]
+
+enum Switch {
+  // AppKit keeps the visibility of each icon in the app's preferences and
+  // reads it when the app starts, so a running app must start again.
+  case appKit
+  // The app's own setting. The app sees the change while it runs.
+  case own(domain: String, key: String, hidden: Bool)
+  case byHand(String)
+}
+
+let fantastical = "85C27NK92C.com.flexibits.fantastical2.mac"
+
+// How to hide the icons of the apps I know. An app that is not here is hidden
+// by hand, until I prove that a key works for it and add a line.
+let switches: [String: Switch] = [
+  "com.todoist.mac.Todoist": .appKit,
+  "com.openai.codex": .appKit,  // ChatGPT
+  "ru.keepcoder.Telegram": .appKit,
+  "us.zoom.xos": .appKit,
+  fantastical: .own(
+    domain: NSHomeDirectory()
+      + "/Library/Group Containers/\(fantastical)/Library/Preferences/\(fantastical)",
+    key: "HideStatusItem", hidden: true),
+  "dev.kdrag0n.MacVirt": .own(  // OrbStack
+    domain: "dev.kdrag0n.MacVirt", key: "global_showMenubarExtra", hidden: false),
+  "com.raycast.macos": .byHand("Raycast Settings → Show Raycast in Menu Bar"),
+]
+let systemSettings = "System Settings → Menu Bar → Allow in the Menu Bar, or the app's own settings"
+
+// "Item-0" is the first icon of an app that gives it no name.
+let visibleKey = "NSStatusItem VisibleCC Item-0"
+
+@discardableResult
+func run(_ tool: String, _ arguments: [String]) -> (ok: Bool, output: String) {
+  let process = Process()
+  let pipe = Pipe()
+  process.executableURL = URL(fileURLWithPath: tool)
+  process.arguments = arguments
+  process.standardOutput = pipe
+  process.standardError = FileHandle.nullDevice
+  guard (try? process.run()) != nil else { return (false, "") }
+  let data = pipe.fileHandleForReading.readDataToEndOfFile()
+  process.waitUntilExit()
+  let text = String(decoding: data, as: UTF8.self)
+  return (process.terminationStatus == 0, text.trimmingCharacters(in: .whitespacesAndNewlines))
+}
+
+// `defaults` finds the preferences of a sandboxed app in its container.
+func read(_ domain: String, _ key: String) -> String? {
+  let result = run("/usr/bin/defaults", ["read", domain, key])
+  return result.ok ? result.output : nil
+}
+
+func write(_ domain: String, _ key: String, _ type: String, _ value: String) -> Bool {
+  run("/usr/bin/defaults", ["write", domain, key, type, value]).ok
+}
+
+func processes(_ id: String) -> [NSRunningApplication] {
+  NSRunningApplication.runningApplications(withBundleIdentifier: id)
+}
+
+struct Icon {
+  let id: String
+  let app: String
+}
+
+func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+  var value: CFTypeRef?
+  AXUIElementCopyAttributeValue(element, name as CFString, &value)
+  return value
+}
+
+// Asks each process for its menu bar extras through the Accessibility API, one
+// at a time: calls in parallel can fail with "API disabled" and miss icons.
+func findIcons() -> [Icon] {
+  var icons: [Icon] = []
+  for app in NSWorkspace.shared.runningApplications {
+    let id = app.bundleIdentifier ?? app.localizedName ?? "?"
+    // WebKit's helper processes have no icon, and a suspended one never answers.
+    if id.hasPrefix("com.apple.WebKit.") { continue }
+    let element = AXUIElementCreateApplication(app.processIdentifier)
+    AXUIElementSetMessagingTimeout(element, 2)
+    guard let bar = attribute(element, "AXExtrasMenuBar"),
+      let items = attribute(bar as! AXUIElement, "AXChildren") as? [AXUIElement],
+      !items.isEmpty
+    else { continue }
+    icons.append(Icon(id: id, app: app.localizedName ?? id))
+  }
+  return icons.sorted { $0.app.lowercased() < $1.app.lowercased() }
+}
+
+struct Outcome {
+  var key = "-"
+  var action: String
+  var needsMe = false  // printed on each run until I do it
+  var changed = false
+}
+
+func hideWithAppKit(_ id: String, iconFound: Bool) -> Outcome {
+  if read(id, visibleKey) == "0" {
+    return iconFound
+      ? Outcome(
+        key: visibleKey,
+        action: "key is set, but the icon is there: start the app again. If it stays: \(systemSettings)",
+        needsMe: true)
+      : Outcome(key: visibleKey, action: "already hidden")
+  }
+  // CptHost runs during a Zoom meeting
+  let busy = id == "us.zoom.xos" && run("/usr/bin/pgrep", ["-x", "CptHost"]).ok
+  let place = processes(id).first?.bundleURL
+  if place != nil && !busy {
+    processes(id).forEach { $0.terminate() }
+    for _ in 0..<40 where processes(id).contains(where: { kill($0.processIdentifier, 0) == 0 }) {
+      RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.25))
+    }
+  }
+  let stillOpen = processes(id).contains { kill($0.processIdentifier, 0) == 0 }
+  guard write(id, visibleKey, "-bool", "false") else {
+    return Outcome(key: visibleKey, action: "could not write the key: \(systemSettings)", needsMe: true)
+  }
+  if stillOpen {
+    return Outcome(
+      key: visibleKey, action: "key set, but the app is open: the icon goes when you start it again",
+      changed: true)
+  }
+  if let place { run("/usr/bin/open", ["-gj", place.path]) }
+  return Outcome(key: visibleKey, action: "hidden", changed: true)
+}
+
+func hide(_ id: String, iconFound: Bool) -> Outcome {
+  switch switches[id] {
+  case .appKit:
+    return hideWithAppKit(id, iconFound: iconFound)
+  case .own(let domain, let key, let hidden):
+    if read(domain, key) == (hidden ? "1" : "0") {
+      return iconFound
+        ? Outcome(
+          key: key, action: "key is set, but the icon is there. If it stays: \(systemSettings)",
+          needsMe: true)
+        : Outcome(key: key, action: "already hidden")
+    }
+    return write(domain, key, "-bool", String(hidden))
+      ? Outcome(key: key, action: "hidden", changed: true)
+      : Outcome(key: key, action: "could not write the key: \(systemSettings)", needsMe: true)
+  case .byHand(let place):
+    return Outcome(action: "hide it by hand: \(place)", needsMe: iconFound)
+  case nil:
+    return Outcome(action: "no known key, hide it by hand: \(systemSettings)", needsMe: iconFound)
+  }
+}
+
+// Brings back an icon that an earlier list hid. It never restarts the app:
+// 1Password would lock, and Vakhter would lose the secrets it holds.
+func show(_ id: String) -> Outcome {
+  if case .own(let domain, let key, let hidden) = switches[id], read(domain, key) == (hidden ? "1" : "0") {
+    return write(domain, key, "-bool", String(!hidden))
+      ? Outcome(key: key, action: "brought back", changed: true)
+      : Outcome(key: key, action: "could not write the key", needsMe: true)
+  }
+  if read(id, visibleKey) == "0" {
+    return write(id, visibleKey, "-bool", "true")
+      ? Outcome(key: visibleKey, action: "comes back when you start the app again", changed: true)
+      : Outcome(key: visibleKey, action: "could not write the key", needsMe: true)
+  }
+  return Outcome(action: "stays")
+}
+
+let arguments = CommandLine.arguments.dropFirst()
+guard arguments.isEmpty || Array(arguments) == ["--debug"] else {
+  print("""
+    Usage: menu-bar-icons [--debug]
+    Hides each menu bar icon that is not on the list in this script.
+    --debug prints each icon it found, and what it did with it.
+    """)
+  exit(2)
+}
+let debug = !arguments.isEmpty
+
+let canDetect = AXIsProcessTrusted()
+if !canDetect {
+  print("""
+    menu-bar-icons: this terminal has no Accessibility permission, so I cannot see which apps have an icon. \
+    I hide only the apps I know. To see all: System Settings → Privacy & Security → Accessibility.
+    """)
+}
+let icons = canDetect ? findIcons() : []
+let found = Set(icons.map(\.id))
+
+// A running app can be one that macOS has not registered, such as a debug build.
+func installed(_ id: String) -> URL? {
+  processes(id).first?.bundleURL ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
+}
+
+// The icons in the menu bar now, then the apps on the list and the apps I know
+// that have none: an app that is not running gets its key too.
+var apps: [(id: String, name: String)] = []
+for icon in icons where !apps.contains(where: { $0.id == icon.id }) { apps.append((icon.id, icon.app)) }
+for id in shown + switches.keys.sorted() where !found.contains(id) {
+  if let url = installed(id) { apps.append((id, url.deletingPathExtension().lastPathComponent)) }
+}
+
+for (id, name) in apps {
+  // Apple's own items: clock, Control Center, Wi-Fi, battery, input language
+  let apple = id.hasPrefix("com.apple.")
+  let listed = shown.contains(id)
+  let outcome =
+    apple
+    ? Outcome(action: "Apple's own, left alone")
+    : listed ? show(id) : hide(id, iconFound: found.contains(id))
+  if debug {
+    print("""
+      \(name) (\(id))
+        icon now: \(canDetect ? (found.contains(id) ? "yes" : "no") : "unknown")
+        on the list: \(listed ? "yes" : "no")
+        key: \(outcome.key)
+        action: \(outcome.action)
+      """)
+  } else if outcome.needsMe || outcome.changed {
+    print("Menu bar icon of \(name) (\(id)): \(outcome.action)")
+  }
+}

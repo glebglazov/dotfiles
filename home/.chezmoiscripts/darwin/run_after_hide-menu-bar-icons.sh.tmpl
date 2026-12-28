@@ -1,0 +1,6 @@
+{{- /* Runs on each apply, not only when it changes: an app that I installed
+       since the last apply can have a new icon. */ -}}
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+"$HOME/.local/bin/menu-bar-icons" || true
+{{ end -}}
