@@ -19,6 +19,7 @@ on-window-detected = [
     { if = 'test %{app-bundle-id} = com.glebglazov.ghostty-personal', run = 'move-node-to-workspace 3' },
     { if = 'test %{app-bundle-id} = com.glebglazov.ghostty-work', run = 'move-node-to-workspace 3' },
     { if = 'test %{app-bundle-id} = com.t3tools.t3code', run = 'move-node-to-workspace 3' },
+    { if = 'test %{app-bundle-id} = com.apple.dt.Xcode', run = 'move-node-to-workspace 3' },
 
     { if = 'test %{app-bundle-id} = com.ardia.browser', run = 'move-node-to-workspace 4' },
 
