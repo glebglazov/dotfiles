@@ -96,6 +96,7 @@
 -}}
 
 {{ $casks = list
+  "1password"
   "1password/tap/1password-cli"
   "ardia"
   "betterdisplay"
@@ -105,6 +106,7 @@
   "codex"
   "discord"
   "fantastical"
+  "figma"
   "font-hack-nerd-font"
   "ghostty@tip"
   "hiddenbar"
@@ -129,17 +131,21 @@
 
 {{- if (eq .personal true) -}}
   {{ $casks = concat $casks (list
-       "figma"
        "rapidapi"
     )
   }}
 {{- else if (eq .work true) -}}
   {{ $casks = concat $casks (list
        "grok-build-app"
+       "google-chrome"
+       "keycastr"
        "nikitabobko/tap/aerospace"
        "postman"
+       "rex-app"
+       "search-browser"
        "slack"
        "snowflake-snowsql"
+       "steam"
     )
   }}
 {{- end -}}
@@ -155,6 +161,23 @@
   "FelixKratz/formulae/sketchybar"
   "mole"
 -}}
+
+{{- if (eq .work true) -}}
+  {{ $darwin_brew = concat $darwin_brew (list
+       "actionlint"
+       "caddy"
+       "ccusage"
+       "git-lfs"
+       "helm"
+       "k9s"
+       "kimi-code"
+       "mas"
+       "poppler"
+       "xcodegen"
+       "yq"
+    )
+  }}
+{{- end -}}
 
 {{- /* tflint: Homebrew removed it (BUSL license), and mise installs it now.
        lazyjj: Homebrew disabled it (it does not build), and mise installs it now. */ -}}
@@ -241,6 +264,12 @@ fi
 if [ ! -d "/Applications/Okta Verify.app" ]; then
   echo "brew install --cask okta-verify"
   brew install --cask okta-verify
+fi
+# BlueStacks is a pkg too: brew cannot adopt a copy installed by hand, and it
+# would ask for a password to install the app again.
+if [ ! -d "/Applications/BlueStacks.app" ]; then
+  echo "brew install --cask bluestacks"
+  brew install --cask bluestacks
 fi
 {{ end }}
 {{ if $darwin_brew -}}

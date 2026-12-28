@@ -32,3 +32,7 @@ private/mac-disk-audit/mac-build-clean
 .my_zsh_plugins/functions/cdp.sh
 .my_zsh_plugins/functions/codex.sh
 .claude/pstack-marketplace.json
+.local/bin/codex-code
+.config/zed/settings.json
+.config/zed/keymap.json
+Library/LaunchAgents/com.glebglazov.peek.plist
