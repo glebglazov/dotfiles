@@ -35,3 +35,5 @@ personal                   = {{ $personal }}
 # false: they run only when started by hand (make full-run in each repository).
 muxifyNightly              = false
 remote                     = {{ $remote }}
+# How many iPhone simulators ios-sim keeps for agents. Each takes about 3-5 GB of disk.
+iphoneSimulators           = {{ if eq $computerName "macbook-m5p-gleb" }}3{{ else }}1{{ end }}
