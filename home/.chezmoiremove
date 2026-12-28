@@ -36,3 +36,4 @@ private/mac-disk-audit/mac-build-clean
 .config/zed/settings.json
 .config/zed/keymap.json
 Library/LaunchAgents/com.glebglazov.peek.plist
+private/codex-code
