@@ -83,6 +83,12 @@ def checks_state(rollup):
     return "pending" if pending else "green"
 
 
+def local_checks(rollup):
+    """The pending statuses that a run on this machine posts: no wait ends them."""
+    return [c["context"] for c in rollup or [] if c.get("__typename") == "StatusContext"
+            and c.get("state") in ("PENDING", "EXPECTED") and c.get("context", "").startswith("local/")]
+
+
 def missing_steps(cwd):
     """Return (verdict, details). verdict is 'allow:<why>' or 'block'."""
     top = git(cwd, "rev-parse", "--show-toplevel")
@@ -131,7 +137,10 @@ def missing_steps(cwd):
     if pr["state"] == "CLOSED":
         return "allow:pr-closed", []
     checks = checks_state(pr.get("statusCheckRollup"))
-    if checks == "pending":
+    local = local_checks(pr.get("statusCheckRollup"))
+    if checks == "pending" and local:
+        missing.append(f"{', '.join(local)} pending: GitHub does not run it, so run `make local-check`")
+    elif checks == "pending":
         missing.append("CI still running: wait with `gh pr checks --watch`")
     elif checks == "failing":
         missing.append("CI failing")
