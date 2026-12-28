@@ -133,23 +133,27 @@ reminder for me. If `td` fails, tell me, and put the reminder nowhere else.
 
 ## iOS simulators
 
-I keep two simulators on the latest iOS, `iPhone 17` and
-`iPad Pro 11-inch (M5)`, and I prefer that you use them instead of making
-your own. Each simulator you make costs about 3 GB, and the ones agents left
-behind once took 50 GB. `ios-sim` finds them for you:
+{{ $iphones := get . "iphoneSimulators" | default 1 | int -}}
+I keep {{ if gt $iphones 1 }}{{ $iphones }} iPhone simulators and one iPad simulator{{ else }}one iPhone simulator and one iPad simulator{{ end }} on the latest iOS
+for all agents, `iPhone 17` and `iPad Pro 11-inch (M5)`. I prefer that you use
+them instead of making your own. Each simulator you make costs 3 to 5 GB, and
+the ones agents left behind once took 50 GB. `ios-sim` finds them for you:
 
-- `ios-sim run iphone -- <cmd>` (or `ipad`) boots the simulator and runs
+- `ios-sim run iphone -- <cmd>` (or `ipad`) boots a free simulator and runs
   `<cmd>` with `SIMULATOR_UDID` set. Run every command that uses the
   simulator this way, `xcodebuild -destination "id=$SIMULATOR_UDID"` too.
-- The first `run` claims the simulator for your session. Other agents wait
-  until you run `ios-sim release iphone`, your session ends, or 10 minutes
+- The first `run` claims one simulator for your session, and each later `run`
+  gets the same one. When other agents hold them all, it waits. Your claim
+  ends when you run `ios-sim release iphone`, your session ends, or 10 minutes
   pass after your last `run`. Release it when you finish with it.
-- `ios-sim udid iphone` only prints the UDID. A command that uses it outside
-  `ios-sim run` can collide with another agent's run.
+- Take the UDID from `SIMULATOR_UDID`, not from a name or a list: the free one
+  can change. A command that uses a simulator outside `ios-sim run` can
+  collide with another agent's run.
 
 If a check really needs another device or OS, make that simulator, delete it
-when you finish, and tell me about it. If `ios-sim` reports a simulator is
-missing, tell me: `ios-sim cleanup` makes it, and I run that myself.
+when you finish, and tell me about it. If `ios-sim` reports that a simulator is
+missing, run `ios-sim setup`. It makes only the missing ones. Do not run
+`ios-sim cleanup`: it deletes every other simulator, and I run that myself.
 
 ## Documents of a change
 
