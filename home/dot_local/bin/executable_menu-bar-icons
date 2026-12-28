@@ -24,7 +24,9 @@ enum Switch {
   case byHand(String)
 }
 
-let fantastical = "85C27NK92C.com.flexibits.fantastical2.mac"
+// Fantastical keeps its settings in this group container. Its icon belongs to
+// a helper app with an ID of its own.
+let fantasticalGroup = "85C27NK92C.com.flexibits.fantastical2.mac"
 
 // How to hide the icons of the apps I know. An app that is not here is hidden
 // by hand, until I prove that a key works for it and add a line.
@@ -33,9 +35,9 @@ let switches: [String: Switch] = [
   "com.openai.codex": .appKit,  // ChatGPT
   "ru.keepcoder.Telegram": .appKit,
   "us.zoom.xos": .appKit,
-  fantastical: .own(
+  "\(fantasticalGroup).helper": .own(
     domain: NSHomeDirectory()
-      + "/Library/Group Containers/\(fantastical)/Library/Preferences/\(fantastical)",
+      + "/Library/Group Containers/\(fantasticalGroup)/Library/Preferences/\(fantasticalGroup)",
     key: "HideStatusItem", hidden: true),
   "dev.kdrag0n.MacVirt": .own(  // OrbStack
     domain: "dev.kdrag0n.MacVirt", key: "global_showMenubarExtra", hidden: false),
