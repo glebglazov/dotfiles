@@ -142,6 +142,10 @@ the ones agents left behind once took 50 GB. `ios-sim` finds them for you:
 - `ios-sim run iphone -- <cmd>` (or `ipad`) boots a free simulator and runs
   `<cmd>` with `SIMULATOR_UDID` set. Run every command that uses the
   simulator this way, `xcodebuild -destination "id=$SIMULATOR_UDID"` too.
+- Projects do not know about `ios-sim`: they take `SIMULATOR_UDID`. So wrap
+  their commands yourself: `ios-sim run iphone -- make ui-test-iphone`. When a
+  project names its own script for this, such as `scripts/ios-sim`, use
+  `ios-sim` in place of it, not around it: both take the same lock.
 - The first `run` claims one simulator for your session, and each later `run`
   gets the same one. When other agents hold them all, it waits. Your claim
   ends when you run `ios-sim release iphone`, your session ends, or 10 minutes
