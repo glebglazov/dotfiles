@@ -40,6 +40,9 @@ tree-sitter = '0.26'
 "github:Cretezy/lazyjj" = '0.5'
 "npm:@earendil-works/pi-coding-agent" = 'latest'
 "npm:@tobilu/qmd" = 'latest'
+{{- if and .work (eq .chezmoi.os "darwin") }}
+"npm:agent-device" = 'latest'
+{{- end }}
 "npm:pi-opencode-bridge" = "latest"
 "npm:openai" = "latest"
 "npm:impeccable" = 'latest'

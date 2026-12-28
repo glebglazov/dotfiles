@@ -1,0 +1,94 @@
+{{- /* The apps and tools of a work Mac that Homebrew does not have. The list
+       below holds only the ones this Mac misses, and chezmoi runs the script
+       again when its text changes: so each apply that finds one missing
+       installs it, and with none missing the script renders empty and does not
+       run. Updates stay with the apps and tools themselves. */ -}}
+{{- if and .work (eq .chezmoi.os "darwin") -}}
+{{- $home := .chezmoi.homeDir -}}
+{{- $steps := list -}}
+
+{{- /* App Store: "paths" has each name the app can have on disk. Keynote is
+       "Keynote Creator Studio" when the App Store installs it today. */ -}}
+{{- range list
+  (dict "id" "497799835" "paths" (list "Xcode"))
+  (dict "id" "899247664" "paths" (list "TestFlight"))
+  (dict "id" "361285480" "paths" (list "Keynote" "Keynote Creator Studio"))
+-}}
+{{-   $found := false -}}
+{{-   range .paths }}{{ if stat (printf "/Applications/%s.app" .) }}{{ $found = true }}{{ end }}{{ end -}}
+{{-   if not $found }}{{ $steps = append $steps (printf "app_store %s %s" .id (first .paths)) }}{{ end -}}
+{{- end -}}
+
+{{- /* Disk images. "team" is the signer of the copy that was checked first. */ -}}
+{{- $private := dict -}}
+{{- if hasKey . "private_packages" -}}{{ $private = .private_packages }}{{- end -}}
+{{- range concat (list
+  (dict "app" "Amp" "team" "PZT9BJUAA5" "url" "https://static.ampcode.com/mac/Amp-1.0-1884.dmg")
+  (dict "app" "Sill" "team" "9B2KKVM937" "url" "https://github.com/Saffsanity/sill/releases/latest/download/Sill.dmg")
+) (dig "dmg_apps" (list) $private) -}}
+{{-   if not (stat (printf "/Applications/%s.app" .app)) }}{{ $steps = append $steps (printf "disk_image %s %s %s" (quote .app) .team (quote .url)) }}{{ end -}}
+{{- end -}}
+
+{{- if not (stat (joinPath $home ".local/bin/liniya")) }}{{ $steps = append $steps "build liniya git@github.com:glebglazov/liniya.git go" }}{{ end -}}
+{{- if not (stat (joinPath $home "Applications/disktree.app")) }}{{ $steps = append $steps "build disktree https://github.com/tobi/disktree.git rust" }}{{ end -}}
+{{- if not (stat "/usr/local/bin/k-goto") }}{{ $steps = append $steps "k_goto" }}{{ end -}}
+
+{{- if $steps -}}
+#!/bin/bash
+set -uo pipefail
+
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+
+# Needs an Apple Account in the App Store app, and asks for the Mac password.
+app_store() { mas get "$1"; } # id, name
+
+# Copies the app out of the disk image only when the expected team signed it.
+disk_image() ( # name, team, url
+  set -e
+  tmp="$(mktemp -d)"
+  trap 'hdiutil detach -quiet "$tmp/mnt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+  curl -fsSL -o "$tmp/app.dmg" "$3"
+  hdiutil attach -quiet -nobrowse -readonly -mountpoint "$tmp/mnt" "$tmp/app.dmg"
+  codesign --verify --deep --strict \
+    -R="anchor apple generic and certificate leaf[subject.OU] = \"$2\"" "$tmp/mnt/$1.app"
+  ditto "$tmp/mnt/$1.app" "/Applications/$1.app"
+)
+
+# chezmoi can put an .envrc in the folder before the checkout is there, and git
+# does not clone into a folder with files. So only .git moves in.
+build() ( # name, repository, language of the build
+  set -e
+  src="$HOME/Dev/personal/$1"
+  if [ ! -d "$src/.git" ]; then
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    git clone --no-checkout "$2" "$tmp/clone"
+    mkdir -p "$src"
+    mv "$tmp/clone/.git" "$src/.git"
+    git -C "$src" checkout HEAD -- .
+  fi
+  cd "$src"
+  mise exec "$3" -- make install
+)
+
+# The install command of its README. /usr/local/bin belongs to root.
+k_goto() (
+  set -e
+  tmp="$(mktemp)"
+  trap 'rm -f "$tmp"' EXIT
+  gh api repos/tripledotstudios/k-goto/contents/k-goto --jq .content | base64 -d >"$tmp"
+  [ -s "$tmp" ]
+  sudo mkdir -p /usr/local/bin
+  sudo install -m 755 "$tmp" /usr/local/bin/k-goto
+)
+
+# One app that fails does not stop the others. The exit status 1 at the end
+# makes chezmoi run this again on the next apply.
+failed=0
+{{- range $steps }}
+echo {{ . | squote }}
+{{ . }} || failed=1
+{{- end }}
+exit "$failed"
+{{ end -}}
+{{- end -}}
