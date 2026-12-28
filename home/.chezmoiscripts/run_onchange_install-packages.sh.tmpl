@@ -96,7 +96,6 @@
 -}}
 
 {{ $casks = list
-  "1password"
   "1password/tap/1password-cli"
   "ardia"
   "betterdisplay"
@@ -257,6 +256,13 @@ if ! brew list --cask {{ . }} >/dev/null 2>&1; then
   brew install --cask --adopt {{ . }}
 fi
 {{ end }}
+# 1Password updates itself, and a Mac often has it before the first apply. macOS
+# can refuse to let brew take over that copy, so only a Mac without it gets the
+# cask.
+if [ ! -d "/Applications/1Password.app" ]; then
+  echo "brew install --cask 1password"
+  brew install --cask 1password
+fi
 {{ if .work }}
 # Okta Verify can come from the App Store or the company's device management.
 # Its cask is a pkg, which would replace that copy, so only a Mac without it
