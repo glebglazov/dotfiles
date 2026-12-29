@@ -27,6 +27,7 @@ on-window-detected = [
     { if = 'test %{app-bundle-id} = com.apple.mail', run = 'move-node-to-workspace 5' },
 
     { if = 'test %{app-bundle-id} = md.obsidian', run = 'move-node-to-workspace 6' },
+    { if = 'test %{app-bundle-id} = com.agiletortoise.Drafts-OSX', run = 'move-node-to-workspace 6' },
 
     { if = 'test %{app-bundle-id} = ru.keepcoder.Telegram', run = 'move-node-to-workspace 7' },
     { if = 'test %{app-bundle-id} = net.whatsapp.WhatsApp', run = 'move-node-to-workspace 7' },
@@ -63,6 +64,7 @@ cmd-4 = 'exec-and-forget open -a Ardia'
 cmd-5 = 'exec-and-forget open -a Slack'
 cmd-shift-5 = 'exec-and-forget open -a Mail'
 cmd-6 = 'exec-and-forget open -a Obsidian'
+cmd-shift-6 = 'exec-and-forget open -a Drafts'
 cmd-7 = 'exec-and-forget open -a Telegram'
 cmd-shift-7 = 'exec-and-forget open -a WhatsApp'
 cmd-8 = 'exec-and-forget open -a Claude'
