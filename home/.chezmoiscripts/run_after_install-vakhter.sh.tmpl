@@ -1,9 +1,10 @@
 {{- /* The first install of vakhter on a work machine: build it, then set up its
        gateway. Upgrades stay with `make deploy` in the vakhter checkout.
-       chezmoi runs a run_onchange script again only when its text changes, so
-       the state below is part of the text: the script runs on each apply that
-       finds a step missing, and renders empty, so does not run, once all is
-       there. The two vakhter scripts after this one run in the same apply. */ -}}
+       It runs on each apply that finds a step missing, and renders empty, so
+       does not run, once all is there. A failure must not stop the apply: the
+       rest of the setup works without vakhter, and the next apply tries again,
+       which a run_onchange script that exits 0 would not do. The two vakhter
+       scripts after this one run in the same apply. */ -}}
 {{- $bin := joinPath .chezmoi.homeDir ".local/bin/vakhter" -}}
 {{- $socket := ternary "/Library/Application Support/vakhter/run/vakhter.sock" "/run/vakhter/vakhter.sock" (eq .chezmoi.os "darwin") -}}
 {{- $installed := or (lookPath "vakhter") (stat $bin) (stat "/usr/local/libexec/vakhter/vakhter") | not | not -}}
@@ -12,10 +13,7 @@
 {{- if and .work (or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux")) (not (and $installed $gateway)) -}}
 #!/bin/bash
 set -euo pipefail
-
-# vakhter installed: {{ $installed }}
-# gateway socket: {{ $gateway }}
-# tailnet: {{ $tailnet | default "not connected" }}
+trap 'echo "vakhter is not set up. The next chezmoi apply tries again." >&2; exit 0' ERR
 
 SRC="{{ .chezmoi.homeDir }}/Dev/personal/vakhter"
 BIN="{{ $bin }}"

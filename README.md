@@ -44,10 +44,15 @@ Do these steps in this order.
        sudo brew services start tailscale
        tailscale up
 
-7. Apply again. On a work Mac, the apply builds vakhter and runs
-   `sudo vakhter setup`, which asks for Touch ID and the passkey on your phone:
+7. Open a new shell and apply again. On a work Mac, the apply builds vakhter and
+   runs `sudo vakhter setup`, which asks for Touch ID and the passkey on your
+   phone:
 
        chezmoi apply
+
+   When the setup of vakhter fails, the rest of the apply still completes, and
+   the next apply tries again. Until vakhter runs, `gh` uses its own login
+   (`gh auth login`), and the apply does not install `k-goto`.
 
 8. On a work Mac, add the new gateway's key to
    `home/literal_private/vakhter-policy/gateways.yaml`. `vakhter status` shows
