@@ -32,7 +32,11 @@
 
 {{- if not (stat (joinPath $home ".local/bin/liniya")) }}{{ $steps = append $steps "build liniya git@github.com:glebglazov/liniya.git go" }}{{ end -}}
 {{- if not (stat (joinPath $home "Applications/disktree.app")) }}{{ $steps = append $steps "build disktree https://github.com/tobi/disktree.git rust" }}{{ end -}}
-{{- if not (stat "/usr/local/bin/k-goto") }}{{ $steps = append $steps "k_goto" }}{{ end -}}
+{{- /* gh reads this private repository with the token of the vakhter gateway. The
+       step waits for the gateway: a failure here stops the apply before the
+       script that installs vakhter. */ -}}
+{{- $gateway := stat "/Library/Application Support/vakhter/run/vakhter.sock" -}}
+{{- if and $gateway (not (stat "/usr/local/bin/k-goto")) }}{{ $steps = append $steps "k_goto" }}{{ end -}}
 
 {{- if $steps -}}
 #!/bin/bash
