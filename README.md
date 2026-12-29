@@ -30,8 +30,8 @@ Do these steps in this order.
 
        op account get --account ACU5EGZ7SNDWLK6DFFGDAWBZOI
 
-5. Clone the dotfiles and apply them. The private submodule clones over SSH,
-   and no key is on disk yet, so use the 1Password SSH agent:
+5. Clone the dotfiles and apply them. The private submodule clones over SSH.
+   chezmoi writes no private SSH key to disk, so use the 1Password SSH agent:
 
        export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
        chezmoi init --apply glebglazov
@@ -58,4 +58,5 @@ Do these steps in this order.
    `home/literal_private/vakhter-policy/gateways.yaml`. `vakhter status` shows
    it as `gateway key`.
 
-Until vakhter runs, git over SSH needs the 1Password SSH agent, as in step 5.
+Until vakhter runs, and on a Mac that has no vakhter, git over SSH and commit
+signatures use the 1Password SSH agent. `.zshenv` selects it.
