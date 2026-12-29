@@ -64,14 +64,3 @@ sort = -committerdate
     path = ~/.config/git/config-work
 [includeIf "gitdir:~/private/Dev/work/"]
     path = ~/.config/git/config-work
-
-# Setup to push to obsidian backup vault from automations GitHub profile
-# Adding these two includeIf with couple of things to review next time I'll need to tweak that setup
-# 1. Directive includeIf works only with "/" at the end
-# 2. There are two paths added, cause "Dev" folder is a symlink of "private/Dev", so I need to include both paths for that to work in all cases
-[includeIf "gitdir:{{ .obsidianVaultPath }}/"]
-    path = ~/.config/git/config-automations
-[includeIf "gitdir:/Users/glebglazov/private/Dev/mixed/obsidian_vaults/glebglazov/"]
-    path = ~/.config/git/config-automations
-[url "github-obsidian-backup:glebglazov/obsidian_backup"]
-    insteadOf = git@github.com:glebglazov/obsidian_backup

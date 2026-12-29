@@ -20,9 +20,9 @@ fi
 # POSIX way to get script's dir: https://stackoverflow.com/a/29834779/12156188
 script_dir="$(cd -P -- "$(dirname -- "$(command -v -- "$0")")" && pwd -P)"
 
-# The private submodule clones over SSH. On a new Mac, no SSH key is on disk
-# yet: chezmoi writes it, or the vakhter gateway holds it. When the current
-# agent has no key, use the 1Password SSH agent, which has the GitHub key.
+# The private submodule clones over SSH. No SSH key is on disk: 1Password
+# and the vakhter gateway hold them, and a new Mac has no gateway yet. When the
+# current agent has no key, use the 1Password SSH agent.
 op_agent="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 if [ -S "$op_agent" ] && ! ssh-add -l >/dev/null 2>&1; then
   echo "Using the 1Password SSH agent for GitHub."
