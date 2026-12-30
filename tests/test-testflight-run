@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Runs testflight-run with a fake `vakhter` and a fake `curl`, and reads what
+asc-gateway-token prints. Usage: tests/test-testflight-run"""
+import base64
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+BIN = Path(__file__).resolve().parent.parent / "home/dot_local/bin"
+RUN = BIN / "executable_testflight-run"
+TOKEN = BIN / "executable_asc-gateway-token"
+WAITS = "vakhter: asc/team needs an approval: the request waits on the owner's phone for 9 more minutes. Do not run this in a loop."
+ENDED = "vakhter: asc/team needs an approval, and the request ended with no answer. Do not run this in a loop."
+failed = 0
+
+
+def check(name, ok, seen=""):
+    global failed
+    failed += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} {name}" + ("" if ok else f"\n     {seen}"))
+
+
+def program(path, text):
+    path.write_text(text)
+    path.chmod(0o755)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    # vakhter run fills the reference. Each curl takes the next answer.
+    program(tmp / "vakhter", '#!/bin/bash\necho "reason=$VAKHTER_REASON" >> "$LOG"\nshift 2\n'
+            '[ -n "$NO_FILL" ] || export ASC_GATEWAY_TOKEN="vkt_abc~i1#team"\nexec "$@"\n')
+    program(tmp / "curl", '#!/bin/bash\necho "args=$*" >> "$LOG"; sed "s/^/header=/" >> "$LOG"\n'
+            'n=$(cat "$LOG.n" 2>/dev/null || echo 0); echo $((n + 1)) > "$LOG.n"\n'
+            'cat "$ANSWERS/$n" 2>/dev/null || cat "$ANSWERS/last"\n')
+    program(tmp / "work", '#!/bin/bash\necho "work $* token=$ASC_GATEWAY_TOKEN"\nexit 7\n')
+
+    def run(answers=(), args=("work", "a b"), **env):
+        folder = Path(tempfile.mkdtemp(dir=tmp))
+        for i, (body, code) in enumerate(answers):
+            (folder / str(i)).write_text(f"{body}\n{code}")
+            (folder / "last").write_text(f"{body}\n{code}")
+        log = folder / "log"
+        log.write_text("")
+        full = {"PATH": f"{tmp}:/usr/bin:/bin", "HOME": str(tmp), "LOG": str(log), "ANSWERS": str(folder), **env}
+        out = subprocess.run([RUN, *args], env=full, cwd=tmp, capture_output=True, text=True, timeout=30)
+        return out, log.read_text()
+
+    ref = {"ASC_GATEWAY_TOKEN": "vakhter://asc#team"}
+    out, log = run()
+    check("no token: only starts the command", out.returncode == 7 and "work a b token=" in out.stdout and log == "", out)
+    out, log = run(UPLOAD="0", **ref)
+    check("UPLOAD=0: asks for nothing", out.returncode == 7 and log == "", (out, log))
+    out, log = run([("{}", 200)], **ref)
+    check("approved: starts the command with the filled token", out.returncode == 7 and "work a b token=vkt_abc~i1#team" in out.stdout, out)
+    check("a reason of its own", f"reason=TestFlight upload of {tmp.name}" in log, log)
+    check("the token is not in the arguments of curl", "vkt_abc" not in "".join(l for l in log.splitlines() if l.startswith("args=")) and "header=Authorization: Bearer vkt_abc~i1#team" in log, log)
+    out, log = run([("{}", 200)], VAKHTER_REASON="mine", **ref)
+    check("keeps the reason of the caller", "reason=mine\n" in log, log)
+    out, log = run([(WAITS, 403), (WAITS, 403), ("{}", 200)], **ref)
+    check("waits, then starts", out.returncode == 7 and log.count("args=") == 3 and out.stderr.count("waiting for your approval") == 1, (out, log))
+    out, log = run([(WAITS, 403)], TESTFLIGHT_WAIT="1", **ref)
+    check("no approval in time: does not start", out.returncode == 3 and out.stdout == "" and "nobody approved" in out.stderr, out)
+    out, log = run([(ENDED, 403)], **ref)
+    check("an ended request: no new one", out.returncode == 3 and log.count("args=") == 1, (out, log))
+    out, log = run([('{"errors":[{"code":"FORBIDDEN"}]}', 403)], **ref)
+    check("Apple refuses: says why", out.returncode == 3 and out.stdout == "" and "FORBIDDEN" in out.stderr, out)
+    out, log = run(NO_FILL="1", **ref)
+    check("vakhter does not fill the token: stops", out.returncode == 3 and "vakhter doctor" in out.stderr, out)
+    out, log = run(args=())
+    check("no command", out.returncode == 2, out)
+
+    out = subprocess.run([TOKEN], env={**os.environ, "ASC_GATEWAY_TOKEN": "vkt_abc~i1#team"}, capture_output=True, text=True)
+    parts = [json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))) for p in out.stdout.strip().split(".")[:2]]
+    check("the token of asc holds the gateway token in a claim only", parts[1]["gateway_token"] == "vkt_abc~i1#team" and "vkt" not in str(parts[0]), out)
+    out = subprocess.run([TOKEN], env={**os.environ, **ref}, capture_output=True, text=True)
+    check("a reference is no token", out.returncode == 1 and out.stdout == "" and "vakhter doctor" in out.stderr, out)
+
+sys.exit(failed > 0)

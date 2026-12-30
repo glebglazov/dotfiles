@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Runs a command that uploads to App Store Connect as one command for vakhter,
+# so that one approval covers all of it. It waits for the approval first, and
+# not after a long build. An upload script starts itself through this program:
+#
+#   export IOS_TESTFLIGHT_RUN=testflight-run
+#
+# Usage: testflight-run <command> [<argument>...]
+#
+# With UPLOAD=0, or with no ASC_GATEWAY_TOKEN, it only starts the command.
+# TESTFLIGHT_WAIT is how many seconds it waits for the approval (600).
+#
+# Exit: the status of the command; 2 no command; 3 no approval came, or App
+# Store Connect did not answer, and the command did not start.
+set -euo pipefail
+
+[[ $# -gt 0 ]] || { echo "usage: testflight-run <command> [<argument>...]" >&2; exit 2; }
+if [[ ${UPLOAD:-1} == 0 || -z ${ASC_GATEWAY_TOKEN:-} ]]; then
+  exec "$@"
+fi
+
+# The script runs again under vakhter run, which fills the token reference.
+if [[ $ASC_GATEWAY_TOKEN == vakhter://* ]]; then
+  if [[ -n ${TESTFLIGHT_RUN_IN_VAKHTER:-} ]]; then
+    echo "testflight-run: vakhter run did not fill ASC_GATEWAY_TOKEN. See: vakhter doctor" >&2
+    exit 3
+  fi
+  export TESTFLIGHT_RUN_IN_VAKHTER=1
+  if [[ -z ${VAKHTER_REASON:-} ]]; then
+    build=$(git rev-list --count HEAD 2>/dev/null || true)
+    export VAKHTER_REASON="TestFlight upload of ${PWD##*/}${build:+, build $build}"
+  fi
+  exec vakhter run -- "$0" "$@"
+fi
+
+# The gateway holds a call for 30 seconds and then refuses it, but the request
+# stays on the phone. The same call again joins that request.
+deadline=$((SECONDS + ${TESTFLIGHT_WAIT:-600}))
+told=
+while true; do
+  # curl reads the header from stdin, because each program can see arguments.
+  answer=$(curl -sS --max-time 60 -w '\n%{http_code}' -H @- \
+    'https://api.appstoreconnect.apple.com/v1/apps?limit=1' \
+    <<<"Authorization: Bearer $ASC_GATEWAY_TOKEN" 2>&1) || true
+  code=${answer##*$'\n'}
+  [[ $code == 200 ]] && break
+  if [[ $code != 403 || $answer != *"the request waits on the owner's phone"* ]]; then
+    printf 'testflight-run: App Store Connect gave no access, so nothing started:\n%s\n' "$answer" >&2
+    exit 3
+  fi
+  if ((SECONDS >= deadline)); then
+    echo "testflight-run: nobody approved in time, so nothing started." >&2
+    exit 3
+  fi
+  if [[ -z $told ]]; then
+    echo "testflight-run: waiting for your approval on the phone..." >&2
+    told=1
+  fi
+  sleep 1
+done
+exec "$@"
