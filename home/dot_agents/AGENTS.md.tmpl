@@ -189,7 +189,10 @@ in a mergeable PR:
 1. The change is in a task worktree, on a new branch from the up-to-date
    default branch.
 2. The project's tests, lint and type checks pass, and you ran the change
-   the way a user would, where the project has a driver.
+   the way a user would, where the project has a driver. When the project does
+   not name its checks, look in its `Makefile`, `package.json` and test files,
+   and run what covers the change. Count only what you ran on the last commit,
+   and say in the PR what you did not run.
 3. It is committed and pushed, and its PR is open. Write the body with the
    `pr` skill, so it has the merge assessment and its verdict.
 4. CI is green. Fix the failures that your change caused.
@@ -200,7 +203,7 @@ in a mergeable PR:
    agent to judge the PR (the `debrief` skill, "Second judge"), then squash
    and merge when it agrees. On "👀 look first" from either of you, stop and
    give me its reason.
-   `ask-on-big-risk`: a check that runs the tests must be green on the PR.
+   `ask-on-big-risk`: you judge the PR alone, also in a project with no CI.
    Close each verification gap that you can. Then squash and merge, also on
    "👀 look first", when the 🚪 door and the 🔬 verification are green. When
    one of them is red, stop and give me its reason.
