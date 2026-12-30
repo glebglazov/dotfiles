@@ -31,6 +31,8 @@ AXES_LINE = re.compile(r"^(?:🧱|🎯).*$", re.M)
 RED = re.compile(r"(\S+) \$\\color\{red\}")
 # The two axes that stop a merge under ask-on-big-risk.
 BIG_RISKS = [re.compile(axis + r" \$\\color\{(green|red)\}") for axis in "🚪🔬"]
+# The PR that ends a feature toggle: it merges only on Gleb's go.
+TOGGLE_ENDS = re.compile(r"🎚[^·]*\bon for everybody\b")
 JUDGED = re.compile(r"judged by a second agent at `?([0-9a-f]{7,40})")
 CHECK_FAIL = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 
@@ -109,6 +111,8 @@ def assessment_gaps(pr, policy):
     if safe and red:
         return [f"the verdict is ✅ rather safe, but {' '.join(red)} is red in the PR body: "
                 "one red axis means 👀 look first, so correct the verdict"]
+    if axes and TOGGLE_ENDS.search(axes[0]):
+        return None
     if policy == "ask-on-big-risk":
         big = [r.search(axes[0]) if axes else None for r in BIG_RISKS]
         if not all(big):

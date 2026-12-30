@@ -71,7 +71,7 @@ translated quotations. Preserve code, commands and identifiers exactly.
 The **merge assessment** says whether the change is rather safe to merge. The
 change is the commits from the merge base with the default branch to `HEAD`:
 what becomes the PR, whether or not the PR exists yet. Uncommitted work is not
-part of it. It has seven axes and a verdict. Fill each axis from the **merge signals**, the JSON of
+part of it. It has these axes and a verdict. Fill each axis from the **merge signals**, the JSON of
 `scripts/merge-signals`, first, and judge only what the signals cannot give.
 
 - 🧱 **Kind:** `🧱 structural` or `🎯 behavioural`, as the global
@@ -95,10 +95,17 @@ part of it. It has seven axes and a verdict. Fill each axis from the **merge sig
   the rest. Otherwise name the gap: a behaviour with no evidence, a failing
   or pending CI check, or the changed lines the coverage report shows as
   uncovered. A test that should cover a behaviour and did not run is a gap.
-  With checks `no-pr` or `none`, the evidence alone decides.
+  With checks `no-pr` or `none`, the evidence alone decides. For a change
+  behind a toggle that is off, the changed behaviour is the off state: prove
+  that nothing changes there. What only the user's use of the new path can
+  prove is no gap yet; it is one for the PR that turns the feature on.
 - ⚠️ **High-risk item:** only when the change touches one, such as a change
   to a UX flow, a migration or the connect path. Each other `sensitive` path
   in the signals is one, unless you name why it is not.
+- 🎚 **Toggle:** only when the change is behind one: `off by default:
+  <setting>`, or `on for everybody: <setting>` in the PR that ends the toggle.
+  It is a fact and never red. The done gate reads the second form, and leaves
+  that merge to the human.
 - ↩️ **Reversible:** when a revert undoes all of the change. Otherwise, how
   to undo it, and what does not come back.
 

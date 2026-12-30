@@ -244,6 +244,26 @@ time you end a turn.
 Where a pstack playbook differs from this section or from the Git rules
 below, they win. pstack's Autonomy section applies to the rest.
 
+## Feature toggles
+
+I must be able to install the product after each PR, turn on the toggles of the
+work, and test its current state. With the toggles off, it works as before.
+
+- I decide each toggle in the proposal, by risk. Most work gets none, and one
+  feature gets one at most. When you find during the work a risk that only my
+  real use can prove, ask me before you build that part.
+- The first PR of the work adds the toggle, off by default, and a Task in my
+  vault for its end. The last PR turns the feature on for everybody and
+  deletes the old path and the toggle. It merges only on my go, whatever the
+  merge policy says.
+- The project's `AGENTS.md` tells where its toggles are and how to turn one
+  on. The first PR that adds a toggle to a project writes that.
+- A PR behind a toggle that is off must prove that nothing changes while it is
+  off. What only my use can prove goes under "What is left", and does not stop
+  the merge. It stops the last PR until I used the feature.
+- A new path that deletes or rewrites data while it is on is a one-way door,
+  also behind a toggle.
+
 ## Git
 
 ### Commits

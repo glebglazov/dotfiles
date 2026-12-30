@@ -37,29 +37,38 @@ is still forming costs attention.
    each section has one claim as its heading and one view from the core's
    Views, each prediction question has the section that answers it, each
    decision names the section after which the reader has its context, and
-   the default branch is usable after each PR.
+   each PR is mergeable and testable.
 3. **Write, check and deliver.** Do the core's steps in order, each to its own
    Done. Check yourself comes before `#decisions`. Done when the core's
    Deliver step is done.
 
 ## The order of the work
 
-Keep the default branch **usable** after each PR: a user who updates after any
-PR gets a working product, and everything they can reach is finished. Code
-that no user can reach yet may be unfinished.
+Each PR is **mergeable** and **testable**. Mergeable: a user who updates after
+any PR gets a working product, and everything they can reach is finished.
+Testable: the user can install the product after the PR and try what is built
+so far. A structural PR shows nothing new, so there they test that nothing
+changed.
 
-- Get this from the order. Structural PRs go first. The PR that makes the
-  feature reachable (its switch, its menu item, its default) goes last, and
-  it also removes the old path that the feature replaces.
-- When no order does it, each gate is new scope, and so is each seam that
-  lets a check reach unfinished code. Make each one a
-  [decision](#decisions) that says what it adds to the code and what it
-  changes for the user. A flag or a compatibility path enters the plan only
-  through such a decision.
+- **Order.** Structural PRs go first. Then each PR brings one finished part
+  that the user can reach and test. Take out the old path in the PR that
+  replaces it.
+- **Toggle.** When the work has a ⚠️ high-risk item (the `debrief` skill's
+  Merge assessment), ask one [decision](#decisions) for the whole feature:
+  does it get a feature toggle? Name the risk. Recommend a toggle only when a
+  revert is not enough, because only the user's real use can prove the
+  change. Low-risk work gets no question, and the number of PRs is no reason.
+- **Order with a toggle.** The first PR adds the toggle, off, and nothing
+  else. The structural PRs follow, then the parts, each behind the toggle.
+  The last PR ends the toggle. "Feature toggles" in the global `AGENTS.md`
+  has the rules.
+- **Other gates.** A compatibility path, and a seam that lets a check reach
+  unfinished code, are new scope. Each enters the plan only through a
+  decision that says what it adds to the code and changes for the user.
 - Where the project accepts a planned break between phases, say on the page
   which PR breaks what, and until which PR.
-- Say on the page what each PR leaves out of reach, and how a check reaches
-  it before then.
+- Say on the page, for each PR, what the user can test after it, and how.
+  When a row of PRs leaves nothing new to test, look for another order.
 
 ## Decisions
 

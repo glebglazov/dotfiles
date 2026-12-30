@@ -57,7 +57,7 @@ part in view has one line per check, and the record has the output.
 The axes line and the **Merge:** line show the merge assessment of the
 change, by the `debrief` skill's Merge assessment rules
 (`../debrief/SKILL.md`): 🧱 or 🎯 kind, 🚪 door, 💥 blast radius, 🔒 security,
-🔬 verification, ⚠️ high-risk item, ↩️ reversible, and the verdict. Copy
+🔬 verification, ⚠️ high-risk item, 🎚 toggle, ↩️ reversible, and the verdict. Copy
 the verdict word for word. The part about a second agent comes later, from
 the "Second judge" steps there. Add "Merged on green" right before you merge a
 "👀 look first" without the human: a GitHub search for it finds these PRs.

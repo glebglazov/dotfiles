@@ -1,5 +1,5 @@
 **Debrief:** <url>
-<🧱 structural | 🎯 behavioural> · 🚪 <door> · 💥 <blast radius> · 🔒 <security> · 🔬 <verification>[ · ⚠️ <high-risk item>][ · ↩️ reversible]
+<🧱 structural | 🎯 behavioural> · 🚪 <door> · 💥 <blast radius> · 🔒 <security> · 🔬 <verification>[ · ⚠️ <high-risk item>][ · 🎚 <off by default | on for everybody>: <setting>][ · ↩️ reversible]
 [↩️ <how to undo it, and what does not come back>]
 **Merge:** <✅ rather safe[ · judged by a second agent at <short sha>] | 👀 look first: <reason>[. Merged on green: two-way door, verified.]>
 
