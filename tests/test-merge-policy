@@ -10,8 +10,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BIN = Path(__file__).resolve().parent.parent / "home/dot_local/bin"
-SAFE = "🎯 $\\color{green}\\textsf{behavioural}$ · 🔒 $\\color{green}\\textsf{none}$"
+SAFE = "🎯 $\\color{green}\\textsf{behavioural}$ · 🚪 $\\color{green}\\textsf{two-way}$ · 🔬 $\\color{green}\\textsf{verified}$ · 🔒 $\\color{green}\\textsf{none}$"
 RED = SAFE.replace("🔒 $\\color{green}", "🔒 $\\color{red}")
+ONE_WAY = SAFE.replace("🚪 $\\color{green}", "🚪 $\\color{red}")
+GAP = SAFE.replace("🔬 $\\color{green}", "🔬 $\\color{red}")
+GREEN = [{"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "SUCCESS"}]
+SKIPPED = [{"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "SKIPPED"}]
+FAILED = [{"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "FAILURE"}]
 failed = 0
 
 
@@ -75,7 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("policy: the old name when-safe still works", policy("when-safe"), "ask-on-any-risk\n")
     check("policy: an unknown value stops", policy("when-low-risk"), "unknown value 'when-low-risk'")
 
-    any_risk, safe = "ask-on-any-risk", "✅ rather safe"
+    any_risk, big_risk, safe = "ask-on-any-risk", "ask-on-big-risk", "✅ rather safe"
     judged = f"{safe} · judged by a second agent at {sha[:7]}"
     check("safe, not judged: get a judge", gate(any_risk, safe), "no second agent judged " + sha[:7])
     check("safe, judged on an older commit: get a new judge",
@@ -89,11 +94,26 @@ with tempfile.TemporaryDirectory() as tmp:
           gate(any_risk, "👀 look first: not ✅ rather safe yet"), "")
     check("ask: no judge, no merge", gate("ask", safe), "")
     check("ask, safe with a red axis: correct it", gate("ask", safe, axes=RED), "🔒 is red")
-    check("a failing check comes before the verdict", gate(any_risk, safe, checks=[
-        {"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "FAILURE"}]), "CI failing")
+    check("a failing check comes before the verdict", gate(any_risk, safe, checks=FAILED), "CI failing")
     check("merged now with no judge: tell Gleb", gate(any_risk, safe, state="MERGED"), "merged too early")
     check("ask, merged by Gleb with a red axis: done", gate("ask", safe, axes=RED, state="MERGED"), "")
     check("merged now and judged: done", gate(any_risk, judged, state="MERGED"), "")
     check("merged long ago with no judge: done", gate(any_risk, safe, state="MERGED", minutes=90), "")
+
+    look = "👀 look first: UX flow"
+    check("big risk: look first on 🔒 merges", gate(big_risk, look, axes=RED, checks=GREEN), "not merged")
+    check("big risk: safe merges with no second agent", gate(big_risk, safe, checks=GREEN), "not merged")
+    check("big risk: a one-way door stops", gate(big_risk, look, axes=ONE_WAY, checks=GREEN), "")
+    check("big risk: a verification gap stops", gate(big_risk, look, axes=GAP, checks=GREEN), "")
+    check("big risk: safe with a one-way door: correct it", gate(big_risk, safe, axes=ONE_WAY, checks=GREEN), "🚪 is red")
+    check("big risk: axes with no colours: write them",
+          gate(big_risk, look, axes="🎯 behavioural · 🚪 one-way · 🔬 verified", checks=GREEN), "no axes line")
+    check("big risk: no check on the PR", gate(big_risk, look), "no check ran")
+    check("big risk: only skipped checks", gate(big_risk, look, checks=SKIPPED), "no check ran")
+    check("big risk: a failing check", gate(big_risk, look, checks=FAILED), "CI failing")
+    check("big risk: merged now on green: done", gate(big_risk, look, axes=RED, checks=GREEN, state="MERGED"), "")
+    check("big risk: merged now with a failing check: tell Gleb",
+          gate(big_risk, look, checks=FAILED, state="MERGED"), "the checks are failing")
+    check("big risk: merged now with no check: tell Gleb", gate(big_risk, look, state="MERGED"), "no check ran")
 
 sys.exit(1 if failed else 0)
