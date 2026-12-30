@@ -111,3 +111,28 @@ reasons = each red axis
 if no reasons  → ✅ rather safe
 else           → 👀 look first: <the first reason, in a few words>
 ```
+
+## Second judge
+
+Where `merge-policy` prints `ask-on-any-risk`, an agent that did not write the
+change confirms a "✅ rather safe" before the merge. A "👀 look first" goes to
+the human as it is.
+
+1. **Start the judge** when the PR is open and its checks are green. Use a
+   fresh sub-agent, because a fork of you has already made up its mind. Give
+   it the PR URL, the worktree, the user's request in the user's words, and
+   this task:
+
+   > Read `~/.agents/skills/debrief/SKILL.md` and make the Merge assessment of
+   > this PR from the diff. Read the PR body last, and check each claim in it
+   > against the code or a run. Leave every file and the PR as they are.
+   > Return each axis with its reason, the verdict, and the commit you read.
+
+2. **Write its result** into the PR body. Its axes and its verdict replace
+   yours, also where you disagree. A "✅ rather safe" names the commit:
+   `**Merge:** ✅ rather safe · judged by a second agent at <short sha>`.
+3. **After each new push**, a new judge reads the new commit. This includes a
+   push that closes a gap the judge found.
+
+Done when the Merge line has the judge's verdict on the head commit. With no
+way to start a sub-agent, the PR waits for the human, as with `ask`.

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Runs merge-policy and agent-done-gate on a small repository with a task
+worktree and a fake `gh`, and checks what each one answers. Usage: tests/test-merge-policy"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+BIN = Path(__file__).resolve().parent.parent / "home/dot_local/bin"
+SAFE = "🎯 $\\color{green}\\textsf{behavioural}$ · 🔒 $\\color{green}\\textsf{none}$"
+RED = SAFE.replace("🔒 $\\color{green}", "🔒 $\\color{red}")
+failed = 0
+
+
+def check(name, got, want):
+    global failed
+    ok = want in got if want else got == ""
+    failed += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} {name}" + ("" if ok else f"\n     want {want!r}\n     got  {got!r}"))
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp).resolve()
+    tools, origin, main, work = tmp / "bin", tmp / "github.com/acme/shop.git", tmp / "main", tmp / "work"
+    tools.mkdir()
+    for name in ("merge-policy", "agent-done-gate"):
+        (tools / name).write_bytes((BIN / f"executable_{name}").read_bytes())
+        (tools / name).chmod(0o755)
+    (tools / "gh").write_text('#!/bin/sh\ncat "$FAKE_PR"\n')
+    (tools / "gh").chmod(0o755)
+    env = {**os.environ, "HOME": str(tmp), "PATH": f"{tools}:{os.environ['PATH']}",
+           "MERGE_POLICY_FILE": str(tmp / "policy.toml"), "FAKE_PR": str(tmp / "pr.json"),
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_AUTHOR_NAME": "a", "GIT_COMMITTER_NAME": "a",
+           "GIT_AUTHOR_EMAIL": "a@example.com", "GIT_COMMITTER_EMAIL": "a@example.com"}
+
+    def run(cwd, *cmd, stdin=None):
+        return subprocess.run(cmd, cwd=cwd, env=env, input=stdin, capture_output=True, text=True)
+
+    def git(cwd, *args):
+        r = run(cwd, "git", *args)
+        assert r.returncode == 0, (args, r.stderr)
+        return r.stdout.strip()
+
+    origin.mkdir(parents=True)
+    git(origin, "init", "-q", "--bare", "-b", "main")
+    git(tmp, "clone", "-q", str(origin), str(main))
+    git(main, "commit", "-q", "--allow-empty", "-m", "base")
+    git(main, "push", "-q", "origin", "HEAD:main")
+    git(main, "remote", "set-head", "origin", "main")
+    git(main, "worktree", "add", "-q", "-b", "task", str(work))
+    git(work, "commit", "-q", "--allow-empty", "-m", "work")
+    git(work, "push", "-q", "-u", "origin", "task")
+    sha = git(work, "rev-parse", "HEAD")
+
+    def policy(value):
+        (tmp / "policy.toml").write_text(f'default = "ask"\n[repos]\n"acme/shop" = "{value}"\n')
+        r = run(work, "merge-policy")
+        return r.stdout + r.stderr
+
+    def gate(value, merge, label="**Merge:**", axes=SAFE, state="OPEN", minutes=5, checks=()):
+        policy(value)
+        merged = datetime.now(timezone.utc) - timedelta(minutes=minutes)
+        (tmp / "pr.json").write_text(json.dumps({
+            "state": state, "headRefOid": sha, "statusCheckRollup": list(checks),
+            "mergedAt": merged.strftime("%Y-%m-%dT%H:%M:%SZ") if state == "MERGED" else None,
+            "body": f"{axes}\r\n{label} {merge}\r\n\r\nText that quotes ✅ rather safe.\r\n"}))
+        r = run(work, "agent-done-gate", stdin=json.dumps({"cwd": str(work), "last_assistant_message": "Done."}))
+        assert r.stderr == "", r.stderr
+        return json.loads(r.stdout)["reason"] if r.stdout else ""
+
+    check("policy: ask-on-any-risk", policy("ask-on-any-risk"), "ask-on-any-risk\n")
+    check("policy: the old name when-safe still works", policy("when-safe"), "ask-on-any-risk\n")
+    check("policy: an unknown value stops", policy("when-low-risk"), "unknown value 'when-low-risk'")
+
+    any_risk, safe = "ask-on-any-risk", "✅ rather safe"
+    judged = f"{safe} · judged by a second agent at {sha[:7]}"
+    check("safe, not judged: get a judge", gate(any_risk, safe), "no second agent judged " + sha[:7])
+    check("safe, judged on an older commit: get a new judge",
+          gate(any_risk, f"{safe} · judged by a second agent at 0000000"), "no second agent judged")
+    check("safe and judged: merge it", gate(any_risk, judged), "not merged")
+    check("the old name gives the same", gate("when-safe", judged), "not merged")
+    check("a Merge line with no colon is read too", gate(any_risk, safe, label="**Merge**"), "no second agent judged")
+    check("safe with a red axis: correct it", gate(any_risk, judged, axes=RED), "🔒 is red")
+    check("look first: stop is right", gate(any_risk, "👀 look first: secrets", axes=RED), "")
+    check("look first that quotes the other verdict: stop is right",
+          gate(any_risk, "👀 look first: not ✅ rather safe yet"), "")
+    check("ask: no judge, no merge", gate("ask", safe), "")
+    check("ask, safe with a red axis: correct it", gate("ask", safe, axes=RED), "🔒 is red")
+    check("a failing check comes before the verdict", gate(any_risk, safe, checks=[
+        {"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "FAILURE"}]), "CI failing")
+    check("merged now with no judge: tell Gleb", gate(any_risk, safe, state="MERGED"), "merged too early")
+    check("ask, merged by Gleb with a red axis: done", gate("ask", safe, axes=RED, state="MERGED"), "")
+    check("merged now and judged: done", gate(any_risk, judged, state="MERGED"), "")
+    check("merged long ago with no judge: done", gate(any_risk, safe, state="MERGED", minutes=90), "")
+
+sys.exit(1 if failed else 0)
