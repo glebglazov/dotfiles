@@ -104,9 +104,7 @@ I keep work I want to do later on a project as Tasks in my Obsidian vault,
   ask for it.
 - A Task with `planning: done` is a Planned Task: its `## Plan` section has
   the decisions that shape the work, and its artifacts. When I ask you to
-  start it, build from the Plan and do not ask its decisions again. When
-  its Artifacts list a planning page, write its brief first, unless they
-  list one that I confirmed. Settle
+  start it, build from the Plan and do not ask its decisions again. Settle
   the small open questions it lists with your recommendation, as the
   Definition of done says. A Task with `planning: needed` gets a planning
   session first.
@@ -162,19 +160,21 @@ missing, run `ios-sim setup`. It makes only the missing ones. Do not run
 ## Documents of a change
 
 A change can go through five documents, each made by its skill, and each
-one reads the one before it:
+one reads those before it that exist:
 
 1. **Explainer** (`explain`): how the system works today.
 2. **Planning page** (`propose`): what we could do, and the decisions I make.
 3. **Brief** (`brief`): the solution we agreed, with its decisions, core
-   abstractions and flows. I confirm it before the code.
+   abstractions and flows. Only when I ask for one, and then I confirm it
+   before the code.
 4. **Debrief** (`debrief`): what one PR did, against what was asked, and
    whether it is rather safe to merge.
 5. **PR body** (`pr`): links the debrief.
 
-When I ask you to build after a planning page, the work starts with a
-brief. Work with no planning page gets a brief only when I ask for one. When
-a brief exists, the debrief checks the work against it.
+"Build it" means that I want the thing built: start the code from the
+decisions I made on the planning page or in chat. The debrief checks the work
+against the brief when there is one, and against those decisions when there
+is none.
 
 ## Definition of done
 
