@@ -5,9 +5,11 @@
        rest of the setup works without vakhter, and the next apply tries again,
        which a run_onchange script that exits 0 would not do. The two vakhter
        scripts after this one run in the same apply. */ -}}
-{{- $bin := joinPath .chezmoi.homeDir ".local/bin/vakhter" -}}
+{{- /* The one program, which setup installs and `vakhter upgrade` replaces.
+       ~/.local/bin/vakhter is only a link to it, so it says nothing here. */ -}}
+{{- $bin := "/usr/local/libexec/vakhter/vakhter" -}}
 {{- $socket := ternary "/Library/Application Support/vakhter/run/vakhter.sock" "/run/vakhter/vakhter.sock" (eq .chezmoi.os "darwin") -}}
-{{- $installed := or (lookPath "vakhter") (stat $bin) (stat "/usr/local/libexec/vakhter/vakhter") | not | not -}}
+{{- $installed := stat $bin | not | not -}}
 {{- $gateway := stat $socket | not | not -}}
 {{- $tailnet := output "sh" "-c" "tailscale status --json 2>/dev/null | jq -r '.MagicDNSSuffix // empty' 2>/dev/null || true" | trim -}}
 {{- if and .work (or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux")) (not (and $installed $gateway)) -}}
@@ -25,10 +27,8 @@ echo "Building vakhter from $SRC ..."
 # Go comes from mise, and no other script installs it before this one.
 "$MISE" install go
 (cd "$SRC" && "$MISE" exec go -- go build -trimpath -o bin/vakhter ./cmd/vakhter)
-install -d "$(dirname "$BIN")"
-install -m 755 "$SRC/bin/vakhter" "$BIN"
-{{ else -}}
-BIN="$(command -v vakhter || echo "$BIN")"
+# Setup installs the program that runs it, so it needs no copy of its own.
+BIN="$SRC/bin/vakhter"
 {{ end }}
 {{ if not $tailnet -}}
 echo "Tailscale is not connected, so the vakhter gateway is not set up yet." >&2
