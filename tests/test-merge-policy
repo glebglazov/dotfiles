@@ -116,4 +116,13 @@ with tempfile.TemporaryDirectory() as tmp:
           gate(big_risk, look, checks=FAILED, state="MERGED"), "the checks are failing")
     check("big risk: merged now with no check: tell Gleb", gate(big_risk, look, state="MERGED"), "no check ran")
 
+    toggle_off, toggle_ends = (f"{SAFE} · 🎚 $\\color{{green}}\\textsf{{{t}: New scroll}}$" for t in ("off by default", "on for everybody"))
+    check("a part behind an off toggle merges", gate(big_risk, safe, axes=toggle_off, checks=GREEN), "not merged")
+    check("big risk: the PR that ends a toggle waits for Gleb", gate(big_risk, safe, axes=toggle_ends, checks=GREEN), "")
+    check("any risk: the PR that ends a toggle waits for Gleb", gate(any_risk, judged, axes=toggle_ends), "")
+    check("a plain toggle part with no colour waits too",
+          gate(big_risk, safe, axes=f"{SAFE} · 🎚 on for everybody: New scroll", checks=GREEN), "")
+    check("Gleb merged the PR that ends a toggle: done",
+          gate(any_risk, safe, axes=toggle_ends, state="MERGED"), "")
+
 sys.exit(1 if failed else 0)

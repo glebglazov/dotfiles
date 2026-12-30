@@ -103,7 +103,9 @@ part of it. It has these axes and a verdict. Fill each axis from the **merge sig
   to a UX flow, a migration or the connect path. Each other `sensitive` path
   in the signals is one, unless you name why it is not.
 - 🎚 **Toggle:** only when the change is behind one: `off by default:
-  <setting>`. It is a fact and never red.
+  <setting>`, or `on for everybody: <setting>` in the PR that ends the toggle.
+  It is a fact and never red. The done gate reads the second form, and leaves
+  that merge to the human.
 - ↩️ **Reversible:** when a revert undoes all of the change. Otherwise, how
   to undo it, and what does not come back.
 
