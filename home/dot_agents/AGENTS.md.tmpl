@@ -217,6 +217,20 @@ end with one line:
 
 `WAITING: <what>`
 
+I test long work while you build it. When a new part of the work becomes
+testable, and when you end a turn before the work is done, put this list in
+your message, before a `BLOCKED` or `WAITING` line:
+
+> **You can test now (2 of 4 parts)**
+> - <part>: <where it is: a build, a URL, a branch, a toggle>, <what to do>,
+>   <what I must see>
+>
+> Not yet: <the other parts>
+
+List only parts that you ran yourself. For an app on my phone, name the build
+that has the part, or say that I must make one. Leave the list out when
+nothing is testable, or when it has not changed since you last sent it.
+
 In Claude Code, the Stop hook `agent-done-gate` checks these steps each
 time you end a turn.
 
