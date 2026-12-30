@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Prints the gateway token of App Store Connect in the form that asc accepts.
+
+asc takes only a token that looks like a JWT. So this puts the gateway token
+into one that nobody signed. The vakhter adapter for App Store Connect takes it
+out again, and sends Apple a real JWT. asc runs this program by itself:
+
+  export ASC_GATEWAY_TOKEN=vakhter://<tool>#<secret>
+  export ASC_BEARER_TOKEN_COMMAND=asc-gateway-token
+
+The shim of asc fills ASC_GATEWAY_TOKEN with the gateway token.
+"""
+import base64
+import json
+import os
+import sys
+import time
+
+token = os.environ.get("ASC_GATEWAY_TOKEN", "")
+if not token or token.startswith("vakhter://"):
+    sys.exit("asc-gateway-token: ASC_GATEWAY_TOKEN has no gateway token. Is vakhter up? See: vakhter doctor")
+
+
+def part(value):
+    return base64.urlsafe_b64encode(json.dumps(value).encode()).rstrip(b"=").decode()
+
+
+header = {"alg": "ES256", "typ": "JWT", "kid": "vakhter"}
+claims = {"exp": int(time.time()) + 12 * 3600, "gateway_token": token}
+print(f"{part(header)}.{part(claims)}.AA")
