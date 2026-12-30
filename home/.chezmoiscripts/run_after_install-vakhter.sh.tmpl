@@ -1,5 +1,5 @@
 {{- /* The first install of vakhter on a work machine: build it, then set up its
-       gateway. Upgrades stay with `make deploy` in the vakhter checkout.
+       gateway. Upgrades stay with `vakhter upgrade`.
        It runs on each apply that finds a step missing, and renders empty, so
        does not run, once all is there. A failure must not stop the apply: the
        rest of the setup works without vakhter, and the next apply tries again,

@@ -1,0 +1,14 @@
+{{ $vakhter := "/usr/local/libexec/vakhter/vakhter" -}}
+{{ if stat $vakhter -}}
+#!/bin/bash
+set -euo pipefail
+
+# Teaches the agents on this computer to use vakhter. The program holds the
+# skill, so the text fits the version that is installed. chezmoi runs this again
+# after an upgrade, because this line changes:
+# vakhter installed at: {{ (stat $vakhter).modTime }}
+#
+# The full path, because another copy of vakhter on PATH can be an old one.
+# A skill that I changed by hand stays, and must not stop the apply.
+"{{ $vakhter }}" skill install || echo "The vakhter skill is not installed, see above." >&2
+{{ end -}}
