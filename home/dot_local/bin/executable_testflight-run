@@ -33,18 +33,26 @@ if [[ $ASC_GATEWAY_TOKEN == vakhter://* ]]; then
   exec vakhter run -- "$0" "$@"
 fi
 
+wait=${TESTFLIGHT_WAIT:-600}
+[[ $wait =~ ^(0|[1-9][0-9]*)$ ]] || { echo "testflight-run: TESTFLIGHT_WAIT is a number of seconds." >&2; exit 2; }
+
 # The gateway holds a call for 30 seconds and then refuses it, but the request
-# stays on the phone. The same call again joins that request.
-deadline=$((SECONDS + ${TESTFLIGHT_WAIT:-600}))
+# stays on the phone. The same call again joins that request. The gateway says
+# so in two ways: the first is for the mark "command", the second for others.
+waits() {
+  [[ $1 == *"The request ends with this command"* || $1 == *"the request waits on the owner's phone"* ]]
+}
+deadline=$((SECONDS + wait))
 told=
 while true; do
   # curl reads the header from stdin, because each program can see arguments.
-  answer=$(curl -sS --max-time 60 -w '\n%{http_code}' -H @- \
+  # -q leaves out ~/.curlrc, which could print the header.
+  answer=$(curl -q -sS --max-time 60 -w '\n%{http_code}' -H @- \
     'https://api.appstoreconnect.apple.com/v1/apps?limit=1' \
     <<<"Authorization: Bearer $ASC_GATEWAY_TOKEN" 2>&1) || true
   code=${answer##*$'\n'}
   [[ $code == 200 ]] && break
-  if [[ $code != 403 || $answer != *"the request waits on the owner's phone"* ]]; then
+  if [[ $code != 403 ]] || ! waits "$answer"; then
     printf 'testflight-run: App Store Connect gave no access, so nothing started:\n%s\n' "$answer" >&2
     exit 3
   fi

@@ -12,6 +12,7 @@ from pathlib import Path
 BIN = Path(__file__).resolve().parent.parent / "home/dot_local/bin"
 RUN = BIN / "executable_testflight-run"
 TOKEN = BIN / "executable_asc-gateway-token"
+COMMAND = "vakhter: asc/team needs an approval, and nobody gave it in time. The request ends with this command. Do not run this in a loop. Tell the owner, and run it again when they are ready"
 WAITS = "vakhter: asc/team needs an approval: the request waits on the owner's phone for 9 more minutes. Do not run this in a loop."
 ENDED = "vakhter: asc/team needs an approval, and the request ended with no answer. Do not run this in a loop."
 failed = 0
@@ -60,10 +61,13 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the token is not in the arguments of curl", "vkt_abc" not in "".join(l for l in log.splitlines() if l.startswith("args=")) and "header=Authorization: Bearer vkt_abc~i1#team" in log, log)
     out, log = run([("{}", 200)], VAKHTER_REASON="mine", **ref)
     check("keeps the reason of the caller", "reason=mine\n" in log, log)
-    out, log = run([(WAITS, 403), (WAITS, 403), ("{}", 200)], **ref)
-    check("waits, then starts", out.returncode == 7 and log.count("args=") == 3 and out.stderr.count("waiting for your approval") == 1, (out, log))
-    out, log = run([(WAITS, 403)], TESTFLIGHT_WAIT="1", **ref)
+    for mark, text in (("command", COMMAND), ("reason 30m", WAITS)):
+        out, log = run([(text, 403), (text, 403), ("{}", 200)], **ref)
+        check(f"mark {mark}: waits, then starts", out.returncode == 7 and log.count("args=") == 3 and out.stderr.count("waiting for your approval") == 1, (out, log))
+    out, log = run([(COMMAND, 403)], TESTFLIGHT_WAIT="1", **ref)
     check("no approval in time: does not start", out.returncode == 3 and out.stdout == "" and "nobody approved" in out.stderr, out)
+    out, log = run([("{}", 200)], TESTFLIGHT_WAIT="08", **ref)
+    check("a wrong wait time", out.returncode == 2 and out.stdout == "", out)
     out, log = run([(ENDED, 403)], **ref)
     check("an ended request: no new one", out.returncode == 3 and log.count("args=") == 1, (out, log))
     out, log = run([('{"errors":[{"code":"FORBIDDEN"}]}', 403)], **ref)
