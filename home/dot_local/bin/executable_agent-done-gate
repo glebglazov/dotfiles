@@ -6,7 +6,7 @@ Usage (settings.json, hooks.Stop): agent-done-gate [--shadow]
 Each time the agent ends its turn, this reads the git and GitHub state of its
 working directory. When a build is not done yet (uncommitted, not pushed, no
 PR, CI not green, a "rather safe" verdict that its own axes or a second agent do
-not support, or not merged where the policy is ask-on-any-risk), it answers
+not support, or not merged where the policy lets the agent merge), it answers
 {"decision": "block", "reason": ...}, and the agent continues with the reason
 as its next instruction. It blocks at most once per stop, and it allows a
 reply that ends with a "BLOCKED:" or "WAITING:" line.
@@ -29,6 +29,8 @@ ESCAPE = re.compile(r"^\s*`?(BLOCKED|WAITING):", re.M)
 MERGE_LINE = re.compile(r"^[^\w\n]*Merge\b.*(?:✅ rather safe|👀 look first).*$", re.M)
 AXES_LINE = re.compile(r"^(?:🧱|🎯).*$", re.M)
 RED = re.compile(r"(\S+) \$\\color\{red\}")
+# The two axes that stop a merge under ask-on-big-risk.
+BIG_RISKS = [re.compile(axis + r" \$\\color\{(green|red)\}") for axis in "🚪🔬"]
 JUDGED = re.compile(r"judged by a second agent at `?([0-9a-f]{7,40})")
 CHECK_FAIL = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 
@@ -96,21 +98,33 @@ def local_checks(rollup):
             and c.get("state") in ("PENDING", "EXPECTED") and c.get("context", "").startswith("local/")]
 
 
-def verdict_gaps(pr, policy):
-    """What a "rather safe" verdict still lacks. None when the verdict is not "rather safe"."""
+def assessment_gaps(pr, policy):
+    """What the merge assessment in the PR body lacks before the agent can merge.
+    [] when it lacks nothing. None when the agent does not merge: Gleb decides."""
     body = (pr.get("body") or "").replace("\r", "")
     merge = MERGE_LINE.search(body)
-    if not merge or "👀 look first" in merge[0]:
-        return None
+    safe = merge and "👀 look first" not in merge[0]
     axes = AXES_LINE.search(body)
     red = RED.findall(axes[0]) if axes else []
-    if red:
+    if safe and red:
         return [f"the verdict is ✅ rather safe, but {' '.join(red)} is red in the PR body: "
                 "one red axis means 👀 look first, so correct the verdict"]
+    if policy == "ask-on-big-risk":
+        big = [r.search(axes[0]) if axes else None for r in BIG_RISKS]
+        if not all(big):
+            return ["the PR body has no axes line with a green or red 🚪 door and 🔬 verification: "
+                    "write the merge assessment by the pr skill"]
+        return None if any(m[1] == "red" for m in big) else []
+    if policy != "ask-on-any-risk" or not safe:
+        return None
     judged = JUDGED.search(merge[0])
-    if policy == "ask-on-any-risk" and not (judged and pr["headRefOid"].startswith(judged[1])):
+    if not (judged and pr["headRefOid"].startswith(judged[1])):
         return [f"no second agent judged {pr['headRefOid'][:7]}: do the Second judge part of the debrief skill"]
     return []
+
+
+def no_check_ran(rollup):
+    return not any("SUCCESS" in (c.get("state"), c.get("conclusion")) for c in rollup or [])
 
 
 def merged_just_now(pr):
@@ -161,14 +175,18 @@ def missing_steps(cwd):
             return "block", missing + ["no PR"]
         return "allow:gh-unavailable", missing
     pr = json.loads(r.stdout)
-    gaps = verdict_gaps(pr, policy)
+    gaps = assessment_gaps(pr, policy)
+    checks = checks_state(pr.get("statusCheckRollup"))
+    if policy == "ask-on-big-risk" and checks == "green" and no_check_ran(pr.get("statusCheckRollup")):
+        gaps = ["no check ran on the PR, and ask-on-big-risk needs one that runs the tests"] + (gaps or [])
     if pr["state"] == "MERGED":
+        if policy == "ask-on-big-risk" and checks != "green":
+            gaps = [f"the checks are {checks}"] + (gaps or [])
         if policy != "ask" and gaps and merged_just_now(pr):
             return "block", [f"merged too early, so tell Gleb: {gaps[0]}"]
         return "allow:merged", []
     if pr["state"] == "CLOSED":
         return "allow:pr-closed", []
-    checks = checks_state(pr.get("statusCheckRollup"))
     local = local_checks(pr.get("statusCheckRollup"))
     if checks == "pending" and local:
         missing.append(f"{', '.join(local)} pending: GitHub does not run it, so run `make local-check`")
@@ -178,8 +196,8 @@ def missing_steps(cwd):
         missing.append("CI failing")
     elif gaps:
         missing += gaps
-    elif policy == "ask-on-any-risk" and gaps == [] and not missing:
-        missing.append("not merged: the policy is ask-on-any-risk and a second agent judged it ✅ rather safe")
+    elif gaps == [] and not missing:
+        missing.append(f"not merged: the policy is {policy}, and the PR has all that it needs")
     return ("block", missing) if missing else ("allow:mergeable", [])
 
 
