@@ -127,10 +127,6 @@ def assessment_gaps(pr, policy):
     return []
 
 
-def no_check_ran(rollup):
-    return not any("SUCCESS" in (c.get("state"), c.get("conclusion")) for c in rollup or [])
-
-
 def merged_just_now(pr):
     at = datetime.fromisoformat(pr["mergedAt"].replace("Z", "+00:00"))
     return datetime.now(timezone.utc) - at < timedelta(hours=1)
@@ -181,8 +177,6 @@ def missing_steps(cwd):
     pr = json.loads(r.stdout)
     gaps = assessment_gaps(pr, policy)
     checks = checks_state(pr.get("statusCheckRollup"))
-    if policy == "ask-on-big-risk" and checks == "green" and no_check_ran(pr.get("statusCheckRollup")):
-        gaps = ["no check ran on the PR, and ask-on-big-risk needs one that runs the tests"] + (gaps or [])
     if pr["state"] == "MERGED":
         if policy == "ask-on-big-risk" and checks != "green":
             gaps = [f"the checks are {checks}"] + (gaps or [])

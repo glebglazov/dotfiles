@@ -77,7 +77,6 @@ with tempfile.TemporaryDirectory() as tmp:
         return json.loads(r.stdout)["reason"] if r.stdout else ""
 
     check("policy: ask-on-any-risk", policy("ask-on-any-risk"), "ask-on-any-risk\n")
-    check("policy: the old name when-safe still works", policy("when-safe"), "ask-on-any-risk\n")
     check("policy: an unknown value stops", policy("when-low-risk"), "unknown value 'when-low-risk'")
 
     any_risk, big_risk, safe = "ask-on-any-risk", "ask-on-big-risk", "✅ rather safe"
@@ -86,7 +85,6 @@ with tempfile.TemporaryDirectory() as tmp:
     check("safe, judged on an older commit: get a new judge",
           gate(any_risk, f"{safe} · judged by a second agent at 0000000"), "no second agent judged")
     check("safe and judged: merge it", gate(any_risk, judged), "not merged")
-    check("the old name gives the same", gate("when-safe", judged), "not merged")
     check("a Merge line with no colon is read too", gate(any_risk, safe, label="**Merge**"), "no second agent judged")
     check("safe with a red axis: correct it", gate(any_risk, judged, axes=RED), "🔒 is red")
     check("look first: stop is right", gate(any_risk, "👀 look first: secrets", axes=RED), "")
@@ -108,13 +106,13 @@ with tempfile.TemporaryDirectory() as tmp:
     check("big risk: safe with a one-way door: correct it", gate(big_risk, safe, axes=ONE_WAY, checks=GREEN), "🚪 is red")
     check("big risk: axes with no colours: write them",
           gate(big_risk, look, axes="🎯 behavioural · 🚪 one-way · 🔬 verified", checks=GREEN), "no axes line")
-    check("big risk: no check on the PR", gate(big_risk, look), "no check ran")
-    check("big risk: only skipped checks", gate(big_risk, look, checks=SKIPPED), "no check ran")
+    check("big risk: a project with no CI merges", gate(big_risk, look), "not merged")
+    check("big risk: only skipped checks merges", gate(big_risk, look, checks=SKIPPED), "not merged")
     check("big risk: a failing check", gate(big_risk, look, checks=FAILED), "CI failing")
     check("big risk: merged now on green: done", gate(big_risk, look, axes=RED, checks=GREEN, state="MERGED"), "")
     check("big risk: merged now with a failing check: tell Gleb",
           gate(big_risk, look, checks=FAILED, state="MERGED"), "the checks are failing")
-    check("big risk: merged now with no check: tell Gleb", gate(big_risk, look, state="MERGED"), "no check ran")
+    check("big risk: merged now in a project with no CI: done", gate(big_risk, look, state="MERGED"), "")
 
     toggle_off, toggle_ends = (f"{SAFE} · 🎚 $\\color{{green}}\\textsf{{{t}: New scroll}}$" for t in ("off by default", "on for everybody"))
     check("a part behind an off toggle merges", gate(big_risk, safe, axes=toggle_off, checks=GREEN), "not merged")

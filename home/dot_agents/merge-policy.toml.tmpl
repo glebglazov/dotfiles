@@ -4,8 +4,8 @@
 #   ask             - end at a mergeable PR; Gleb gives the go for the merge
 #   ask-on-any-risk - squash-merge when CI is green and a second agent agrees
 #                     that the change is "✅ rather safe"
-#   ask-on-big-risk - squash-merge when a check that runs the tests is green, the
-#                     door is two-way and the change is verified
+#   ask-on-big-risk - squash-merge when the agent judges that the door is two-way
+#                     and the change is verified; red CI stops it
 #   direct          - no worktree, no PR: commit on the default branch and push
 default = "ask"
 
@@ -14,7 +14,9 @@ default = "ask"
 "muxify-dev/muxify-mobile" = "ask-on-big-risk"
 "glebglazov/dotfiles" = "ask-on-any-risk"
 "glebglazov/dotfiles-private" = "ask-on-any-risk"
-"glebglazov/vibe-coding-done-right" = "ask-on-any-risk"
+"glebglazov/vibe-coding-done-right" = "ask-on-big-risk"
+"glebglazov/membr" = "ask-on-big-risk"
+"glebglazov/vakhter" = "ask-on-any-risk"
 "tripledotstudios/tdg-vibe-app-template" = "ask-on-any-risk"
 # The private repositories, whose names stay out of this public one
 {{ includeTemplate (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/merge-policy-repos.toml") . | trim }}
