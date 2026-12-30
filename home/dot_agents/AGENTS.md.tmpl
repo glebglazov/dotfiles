@@ -183,7 +183,8 @@ the request covers every step below, up to the end that the repository's
 merge policy names. Do not ask before each step. `merge-policy` prints the
 policy of the current repository, from `~/.agents/merge-policy.toml`.
 
-For `ask`, the default, and `ask-on-any-risk`, the work ends in a mergeable PR:
+For `ask`, the default, `ask-on-any-risk` and `ask-on-big-risk`, the work ends
+in a mergeable PR:
 
 1. The change is in a task worktree, on a new branch from the up-to-date
    default branch.
@@ -199,6 +200,10 @@ For `ask`, the default, and `ask-on-any-risk`, the work ends in a mergeable PR:
    agent to judge the PR (the `debrief` skill, "Second judge"), then squash
    and merge when it agrees. On "👀 look first" from either of you, stop and
    give me its reason.
+   `ask-on-big-risk`: a check that runs the tests must be green on the PR.
+   Close each verification gap that you can. Then squash and merge, also on
+   "👀 look first", when the 🚪 door and the 🔬 verification are green. When
+   one of them is red, stop and give me its reason.
 
 For `direct`, there is no worktree and no PR. Work in the current checkout
 on the default branch. When the checks of step 2 pass, commit only the files
@@ -260,8 +265,8 @@ there is a body.
 
 ### Pull requests and merges
 
-- One PR does one thing. If the work does two things, make two PRs, and I
-  merge them one after the other.
+- One PR does one thing. If the work does two things, make two PRs, and
+  they merge one after the other.
 - A PR is structural or behavioural, never both. A structural change is a
   tidying, such as a refactor, a rename or a move. It changes how the code
   is built and keeps what the code does. A behavioural change, such as a
@@ -274,8 +279,8 @@ there is a body.
   its PR against the structural branch. After the structural PR merges,
   rebase the behavioural branch onto the default branch and retarget its PR.
 - When you find a tidying during behavioural work, write it down and keep
-  the behavioural PR as it is. Propose the tidying as its own PR after I
-  merge the behavioural one.
+  the behavioural PR as it is. Propose the tidying as its own PR after
+  the behavioural one merges.
 - In a structural PR, the test assertions stay the same, and the tests pass
   before and after. A test file changes only to follow a rename or a move.
   If an assertion must change, the change is behavioural.

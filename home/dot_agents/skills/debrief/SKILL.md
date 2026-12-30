@@ -81,7 +81,8 @@ part of it. It has seven axes and a verdict. Fill each axis from the **merge sig
   tests that pass before and after with the same assertions.
 - 🚪 **Door:** `one-way` or `two-way`. You can walk back through a two-way
   door, but not a one-way door. Destructive actions and hard-to-reverse
-  decisions are one-way.
+  decisions are one-way. A migration is one-way, unless you proved that the
+  build before it still works on the changed data; the ↩️ line then says so.
 - 💥 **Blast radius:** one or two words for the scope of the impact, such as
   layout, consumers, deploy, data. Consider every way the change reaches
   users and other code. The diff size informs it, and is never red by
@@ -111,6 +112,11 @@ reasons = each red axis
 if no reasons  → ✅ rather safe
 else           → 👀 look first: <the first reason, in a few words>
 ```
+
+The verdict describes the change. Who merges it follows from the merge policy,
+in step 5 of the Definition of done: with `ask-on-big-risk`, a "👀 look first"
+can merge without the human. Its Merge line keeps the verdict and adds why:
+`**Merge:** 👀 look first: <reason>. Merged on green: two-way door, verified.`
 
 ## Second judge
 
