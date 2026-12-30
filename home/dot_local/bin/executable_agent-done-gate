@@ -100,7 +100,7 @@ def verdict_gaps(pr, policy):
     """What a "rather safe" verdict still lacks. None when the verdict is not "rather safe"."""
     body = (pr.get("body") or "").replace("\r", "")
     merge = MERGE_LINE.search(body)
-    if not merge or "✅ rather safe" not in merge[0]:
+    if not merge or "👀 look first" in merge[0]:
         return None
     axes = AXES_LINE.search(body)
     red = RED.findall(axes[0]) if axes else []
@@ -163,7 +163,7 @@ def missing_steps(cwd):
     pr = json.loads(r.stdout)
     gaps = verdict_gaps(pr, policy)
     if pr["state"] == "MERGED":
-        if gaps and merged_just_now(pr):
+        if policy != "ask" and gaps and merged_just_now(pr):
             return "block", [f"merged too early, so tell Gleb: {gaps[0]}"]
         return "allow:merged", []
     if pr["state"] == "CLOSED":

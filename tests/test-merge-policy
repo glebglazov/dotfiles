@@ -85,11 +85,14 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a Merge line with no colon is read too", gate(any_risk, safe, label="**Merge**"), "no second agent judged")
     check("safe with a red axis: correct it", gate(any_risk, judged, axes=RED), "🔒 is red")
     check("look first: stop is right", gate(any_risk, "👀 look first: secrets", axes=RED), "")
+    check("look first that quotes the other verdict: stop is right",
+          gate(any_risk, "👀 look first: not ✅ rather safe yet"), "")
     check("ask: no judge, no merge", gate("ask", safe), "")
     check("ask, safe with a red axis: correct it", gate("ask", safe, axes=RED), "🔒 is red")
     check("a failing check comes before the verdict", gate(any_risk, safe, checks=[
         {"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "FAILURE"}]), "CI failing")
     check("merged now with no judge: tell Gleb", gate(any_risk, safe, state="MERGED"), "merged too early")
+    check("ask, merged by Gleb with a red axis: done", gate("ask", safe, axes=RED, state="MERGED"), "")
     check("merged now and judged: done", gate(any_risk, judged, state="MERGED"), "")
     check("merged long ago with no judge: done", gate(any_risk, safe, state="MERGED", minutes=90), "")
 
