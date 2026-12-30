@@ -5,7 +5,8 @@ Usage (settings.json, hooks.Stop): agent-done-gate [--shadow]
 
 Each time the agent ends its turn, this reads the git and GitHub state of its
 working directory. When a build is not done yet (uncommitted, not pushed, no
-PR, CI not green, or not merged where the policy is when-safe), it answers
+PR, CI not green, a "rather safe" verdict that its own axes or a second agent do
+not support, or not merged where the policy is ask-on-any-risk), it answers
 {"decision": "block", "reason": ...}, and the agent continues with the reason
 as its next instruction. It blocks at most once per stop, and it allows a
 reply that ends with a "BLOCKED:" or "WAITING:" line.
@@ -20,9 +21,15 @@ import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 
 LOG = os.path.expanduser("~/.local/state/agent-done-gate/log.jsonl")
 ESCAPE = re.compile(r"^\s*`?(BLOCKED|WAITING):", re.M)
+# Agents also write "**Merge** ✅", so the line needs only the word and a verdict.
+MERGE_LINE = re.compile(r"^[^\w\n]*Merge\b.*(?:✅ rather safe|👀 look first).*$", re.M)
+AXES_LINE = re.compile(r"^(?:🧱|🎯).*$", re.M)
+RED = re.compile(r"(\S+) \$\\color\{red\}")
+JUDGED = re.compile(r"judged by a second agent at `?([0-9a-f]{7,40})")
 CHECK_FAIL = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 
 
@@ -89,6 +96,28 @@ def local_checks(rollup):
             and c.get("state") in ("PENDING", "EXPECTED") and c.get("context", "").startswith("local/")]
 
 
+def verdict_gaps(pr, policy):
+    """What a "rather safe" verdict still lacks. None when the verdict is not "rather safe"."""
+    body = (pr.get("body") or "").replace("\r", "")
+    merge = MERGE_LINE.search(body)
+    if not merge or "✅ rather safe" not in merge[0]:
+        return None
+    axes = AXES_LINE.search(body)
+    red = RED.findall(axes[0]) if axes else []
+    if red:
+        return [f"the verdict is ✅ rather safe, but {' '.join(red)} is red in the PR body: "
+                "one red axis means 👀 look first, so correct the verdict"]
+    judged = JUDGED.search(merge[0])
+    if policy == "ask-on-any-risk" and not (judged and pr["headRefOid"].startswith(judged[1])):
+        return [f"no second agent judged {pr['headRefOid'][:7]}: do the Second judge part of the debrief skill"]
+    return []
+
+
+def merged_just_now(pr):
+    at = datetime.fromisoformat(pr["mergedAt"].replace("Z", "+00:00"))
+    return datetime.now(timezone.utc) - at < timedelta(hours=1)
+
+
 def missing_steps(cwd):
     """Return (verdict, details). verdict is 'allow:<why>' or 'block'."""
     top = git(cwd, "rev-parse", "--show-toplevel")
@@ -123,7 +152,7 @@ def missing_steps(cwd):
     if ahead is None or ahead != "0":
         missing.append("not pushed")
     try:
-        r = subprocess.run(["gh", "pr", "view", "--json", "state,body,statusCheckRollup"],
+        r = subprocess.run(["gh", "pr", "view", "--json", "state,body,statusCheckRollup,headRefOid,mergedAt"],
                            cwd=top, capture_output=True, text=True, timeout=15)
     except (OSError, subprocess.TimeoutExpired):
         return "allow:gh-unavailable", missing
@@ -132,7 +161,10 @@ def missing_steps(cwd):
             return "block", missing + ["no PR"]
         return "allow:gh-unavailable", missing
     pr = json.loads(r.stdout)
+    gaps = verdict_gaps(pr, policy)
     if pr["state"] == "MERGED":
+        if gaps and merged_just_now(pr):
+            return "block", [f"merged too early, so tell Gleb: {gaps[0]}"]
         return "allow:merged", []
     if pr["state"] == "CLOSED":
         return "allow:pr-closed", []
@@ -144,8 +176,10 @@ def missing_steps(cwd):
         missing.append("CI still running: wait with `gh pr checks --watch`")
     elif checks == "failing":
         missing.append("CI failing")
-    elif policy == "when-safe" and "✅ rather safe" in (pr.get("body") or "") and not missing:
-        missing.append("not merged: the policy is when-safe and the verdict is ✅ rather safe")
+    elif gaps:
+        missing += gaps
+    elif policy == "ask-on-any-risk" and gaps == [] and not missing:
+        missing.append("not merged: the policy is ask-on-any-risk and a second agent judged it ✅ rather safe")
     return ("block", missing) if missing else ("allow:mergeable", [])
 
 

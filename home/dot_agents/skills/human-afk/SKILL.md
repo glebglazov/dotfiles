@@ -28,7 +28,7 @@ gates, each with the evidence he needs to decide it.
      task's working tree; each step of the Definition of done in the global
      `AGENTS.md` that the task's request and its merge policy cover (commit,
      push the task branch, open its PR, and merge it where the policy is
-     `when-safe`); start, stop and answer your own helpers; change the plan
+     `ask-on-any-risk`); start, stop and answer your own helpers; change the plan
      inside the recorded goal.
    - Gates: a merge that the merge policy leaves to Gleb, deploy, publish;
      a push or a commit that the Definition of done does not cover; delete or overwrite

@@ -183,7 +183,7 @@ the request covers every step below, up to the end that the repository's
 merge policy names. Do not ask before each step. `merge-policy` prints the
 policy of the current repository, from `~/.agents/merge-policy.toml`.
 
-For `ask`, the default, and `when-safe`, the work ends in a mergeable PR:
+For `ask`, the default, and `ask-on-any-risk`, the work ends in a mergeable PR:
 
 1. The change is in a task worktree, on a new branch from the up-to-date
    default branch.
@@ -195,8 +195,10 @@ For `ask`, the default, and `when-safe`, the work ends in a mergeable PR:
    When a status whose name starts with `local/` is pending, GitHub does not
    run it: run `make local-check`, which posts it.
 5. `ask`: stop at the mergeable PR, and I give the go for the merge.
-   `when-safe`: squash and merge when the verdict is "✅ rather safe". On
-   "👀 look first", stop and give me its reason.
+   `ask-on-any-risk`: when the verdict is "✅ rather safe", get a second
+   agent to judge the PR (the `debrief` skill, "Second judge"), then squash
+   and merge when it agrees. On "👀 look first" from either of you, stop and
+   give me its reason.
 
 For `direct`, there is no worktree and no PR. Work in the current checkout
 on the default branch. When the checks of step 2 pass, commit only the files

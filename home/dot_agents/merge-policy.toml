@@ -1,14 +1,16 @@
 # How far an agent takes a build request in each repository.
 # Read through `merge-policy`; the Definition of done in AGENTS.md says what
 # each value means.
-#   ask       - end at a mergeable PR; Gleb gives the go for the merge
-#   when-safe - squash-merge when CI is green and the verdict is "✅ rather safe"
-#   direct    - no worktree, no PR: commit on the default branch and push
+#   ask             - end at a mergeable PR; Gleb gives the go for the merge
+#   ask-on-any-risk - squash-merge when CI is green and a second agent agrees
+#                     that the change is "✅ rather safe"
+#   direct          - no worktree, no PR: commit on the default branch and push
 default = "ask"
 
 [repos]
-"muxify-dev/muxify" = "when-safe"
-"muxify-dev/muxify-mobile" = "when-safe"
-"glebglazov/dotfiles" = "when-safe"
-"glebglazov/vibe-coding-done-right" = "when-safe"
-"tripledotstudios/tdg-vibe-app-template" = "when-safe"
+"muxify-dev/muxify" = "ask-on-any-risk"
+"muxify-dev/muxify-mobile" = "ask-on-any-risk"
+"glebglazov/dotfiles" = "ask-on-any-risk"
+"glebglazov/dotfiles-private" = "ask-on-any-risk"
+"glebglazov/vibe-coding-done-right" = "ask-on-any-risk"
+"tripledotstudios/tdg-vibe-app-template" = "ask-on-any-risk"
