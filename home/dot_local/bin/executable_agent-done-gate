@@ -34,6 +34,7 @@ BIG_RISKS = [re.compile(axis + r" \$\\color\{(green|red)\}") for axis in "🚪�
 # The PR that ends a feature toggle: it merges only on Gleb's go.
 TOGGLE_ENDS = re.compile(r"🎚[^·]*\bon for everybody\b")
 JUDGED = re.compile(r"judged by a second agent at `?([0-9a-f]{7,40})")
+LOCAL_CHECK = re.compile(r"^local-check\s*:(?!=)", re.M)
 CHECK_FAIL = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 
 
@@ -98,6 +99,20 @@ def local_checks(rollup):
     """The pending statuses that a run on this machine posts: no wait ends them."""
     return [c["context"] for c in rollup or [] if c.get("__typename") == "StatusContext"
             and c.get("state") in ("PENDING", "EXPECTED") and c.get("context", "").startswith("local/")]
+
+
+def expected_checks(top, rollup):
+    """The rollup, with a status that waits when the repository has `make local-check` and the commit has no result
+    of it. GitHub shows nothing for a check that nobody started, and nothing looks the same as green."""
+    rollup = rollup or []
+    if any(c.get("context", "").startswith("local/") for c in rollup):
+        return rollup
+    try:
+        with open(os.path.join(top, "Makefile")) as f:
+            wanted = LOCAL_CHECK.search(f.read())
+    except OSError:
+        wanted = None
+    return rollup + [{"__typename": "StatusContext", "context": "local/…", "state": "EXPECTED"}] if wanted else rollup
 
 
 def assessment_gaps(pr, policy):
@@ -176,7 +191,8 @@ def missing_steps(cwd):
         return "allow:gh-unavailable", missing
     pr = json.loads(r.stdout)
     gaps = assessment_gaps(pr, policy)
-    checks = checks_state(pr.get("statusCheckRollup"))
+    rollup = expected_checks(top, pr.get("statusCheckRollup"))
+    checks = checks_state(rollup)
     if pr["state"] == "MERGED":
         if policy == "ask-on-big-risk" and checks != "green":
             gaps = [f"the checks are {checks}"] + (gaps or [])
@@ -185,7 +201,7 @@ def missing_steps(cwd):
         return "allow:merged", []
     if pr["state"] == "CLOSED":
         return "allow:pr-closed", []
-    local = local_checks(pr.get("statusCheckRollup"))
+    local = local_checks(rollup)
     if checks == "pending" and local:
         missing.append(f"{', '.join(local)} pending: GitHub does not run it, so run `make local-check`")
     elif checks == "pending":

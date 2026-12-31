@@ -123,4 +123,22 @@ with tempfile.TemporaryDirectory() as tmp:
     check("Gleb merged the PR that ends a toggle: done",
           gate(any_risk, safe, axes=toggle_ends, state="MERGED"), "")
 
+    def local(state):
+        return [{"__typename": "StatusContext", "context": "local/ios", "state": state}]
+
+    (work / "Makefile").write_text("local-check := no\ntest:\n\ttrue\n")
+    check("no local-check target: no check is missing", gate(big_risk, look), "not merged")
+    (work / "Makefile").write_text("test:\n\ttrue\nlocal-check: test\n\ttrue\n")
+    run_it = "run `make local-check`"
+    check("local-check with no status: run it", gate(big_risk, look), run_it)
+    check("ask: local-check with no status: run it", gate("ask", safe), run_it)
+    check("green CI does not stand for the local check", gate(big_risk, look, checks=GREEN), run_it)
+    check("a failing check comes before the local check", gate(big_risk, look, checks=FAILED), "CI failing")
+    check("a pending local check: run it", gate(big_risk, look, checks=local("PENDING")), run_it)
+    check("a green local check merges", gate(big_risk, look, checks=local("SUCCESS")), "not merged")
+    check("a failed local check", gate(big_risk, look, checks=local("FAILURE")), "CI failing")
+    check("merged now with no local check: tell Gleb", gate(big_risk, look, state="MERGED"), "merged too early")
+    check("merged now with a green local check: done",
+          gate(big_risk, look, checks=local("SUCCESS"), state="MERGED"), "")
+
 sys.exit(1 if failed else 0)
