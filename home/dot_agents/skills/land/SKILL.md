@@ -17,8 +17,9 @@ command, or no answer from it, the policy is `ask`.
 1. **Check that the repository lands once**: its policy is `ask`, or it has
    `.agents/skills/land`. In any other repository, stop, and follow the
    Definition of done, which has a PR for each part. Only a user who asks for
-   a landing there by name changes that. Then **take the role.** When you
-   wrote no part of the change, you are the lander. When you wrote a part,
+   a landing there by name changes that. When the user gave the go for a PR
+   that waits, start at step 7. Otherwise **take the role.** When you wrote no
+   part of the change, you are the lander. When you wrote a part,
    start a fresh sub-agent as the lander, not a fork of you. Give it the
    worktree, the request in the user's own words, the decisions the user made,
    the checks you ran, and this file, to follow from step 2 to the end of step
@@ -63,22 +64,22 @@ command, or no answer from it, the policy is `ask`.
    go under every policy. When you changed product code in step 4, you are an
    author too, so after step 5 a fresh sub-agent judges the PR (the `debrief`
    skill, "Second judge"). When you cannot start one, the agent that started
-   you does.
+   you starts it.
 
    To merge, use [the repository's method](#the-merge-method). To ask, give
    the PR, what changes for its users, what no check covered, each failure you
    left, and the first reason to look. End with `BLOCKED: <PR> — land it?`.
    The go is the user's answer to that question. Their earlier request to land
-   the work starts a landing, and is no go.
-   Done when the PR is merged, or the question is with the user.
+   the work starts a landing, and is no go. Done when the PR is merged, or the question is with the user.
 7. **After the go**, any agent can finish, the author too. Look at the default
    branch again. With `ask`, when it moved, rebase and push. Wait until the CI
    is green. A failure goes through the table, and when one is left that the
    user did not see, ask again. The go covers the change that the user saw.
-   When a conflict or a repair changes what the PR does, a lander reads it and
+   When a conflict or a repair changes product code, a lander reads it and
    asks again. Wait for each review that the repository requires, then merge.
-   Done when the PR is merged, and the worktree and its branch are removed.
+   Done when the PR is merged.
 
+After the merge, the agent that made the worktree removes it, with its branch.
 Where the repository has `scripts/keeper_status.py`, run its `last-good` after
 the merge. When that commit is more than a day old, propose `/keep` to the
 user in your report.

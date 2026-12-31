@@ -184,7 +184,8 @@ merge policy names. Do not ask before each step. `merge-policy` prints the
 policy of the current repository, from `~/.agents/merge-policy.toml`.
 
 A repository **lands once** when its policy is `ask`, the default, or when it
-has `.agents/skills/land`. There the work has two stages:
+has `.agents/skills/land`, the same skill as my own copy. There the work has
+two stages:
 
 1. **Build** the whole feature on one branch, in a task worktree, from the
    up-to-date default branch. Each part is one commit. After each part, run
@@ -246,7 +247,7 @@ end with one line:
 
 I test long work while you build it. When a new part of the work becomes
 testable, and when you end a turn before the work is done, put this list in
-your message, before a `BLOCKED` or `WAITING` line:
+your message, before a `BLOCKED`, `WAITING` or `NOT LANDED` line:
 
 > **You can test now (2 of 4 parts)**
 > - <part>: <where it is: a build, a URL, a branch, a toggle>, <what to do>,
