@@ -72,12 +72,13 @@ command, or no answer from it, the policy is `ask`.
    the work starts a landing, and is no go. Done when the PR is merged, or the
    question is with the user.
 7. **After the go**, any agent can finish, the author too. Look at the default
-   branch again. With `ask`, when it moved, rebase and push. Wait until the CI
-   is green. A failure goes through the table, and when one is left that the
-   user did not see, ask again. The go covers the change that the user saw.
-   When a conflict or a repair changes product code, a lander reads it and
-   asks again. Wait for each review that the repository requires, then merge.
-   Done when the PR is merged.
+   branch again. With `ask`, when it moved, rebase, run the required checks
+   again, push, and write their results in the PR. Wait until the CI is green,
+   where there is one. A failure goes through the table, and when one is left
+   that the user did not see, ask again. The go covers the change that the
+   user saw. When a conflict or a repair changes product code, a lander reads
+   it and asks again. Wait for each review that the repository requires, then
+   merge. Done when the PR is merged.
 
 After the merge, the agent that made the worktree removes it, with its branch.
 Where the repository has `scripts/keeper_status.py`, run its `last-good` after
@@ -97,8 +98,10 @@ Use the first of these that the repository has:
 3. **The CI file, the `Makefile` and `AGENTS.md`.** All of the PR's CI is
    required. Before the push, run the quick checks that these files name, so
    that the CI does not fail on a small mistake. With no CI, run every check
-   that they name. When these checks do not cover a changed behaviour, the PR
-   says so.
+   that they name.
+
+When no check covers a changed behaviour, add a test where the repository has
+tests of that kind. Otherwise the PR says so.
 
 What the repository's own rules require before a merge is required here too.
 A status whose name starts with `local/` comes from `make local-check`: run
