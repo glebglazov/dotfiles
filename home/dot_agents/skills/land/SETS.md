@@ -13,10 +13,12 @@ product still works when only the first PR of the set is in.
    released versions goes to the user before anything lands.
 2. **Do steps 3 to 5 of the landing in each repository**, with its own checks
    and policy. A repository that does not land once follows its Definition of
-   done, and joins only the wait and the order. Then test the parts together, on the branches of the set.
+   done, and joins only the wait and the order. Then test the parts together,
+   on the branches of the set.
 3. **Wait until every PR is landable.** Until then nothing lands. When one
    needs the go, the whole set waits for it. Ask once, with every PR and the
    order. One go covers the set.
-4. **Merge in the order**, each by step 7 of the landing. After each merge, wait for the CI of that default
-   branch, and for its deploy when the next side needs it. When one fails,
-   stop there, and tell the user what is in and what is not.
+4. **Merge in the order**, each by step 7 of the landing, or by its Definition
+   of done. After each merge, wait for the CI of that default branch, and for
+   its deploy when the next side needs it. When one fails, stop there, and
+   tell the user what is in and what is not.
