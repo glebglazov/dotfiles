@@ -1,0 +1,23 @@
+{{ if eq .chezmoi.os "darwin" -}}
+{{ $profiles := glob (joinPath .chezmoi.sourceDir "literal_private/apple-profiles/*.mobileprovision") -}}
+{{ if $profiles -}}
+#!/bin/bash
+set -euo pipefail
+
+# Copies the App Store profiles of my apps to the folder where Xcode and
+# scripts/ios-testflight of each app look for them. A profile is no secret, but
+# it works only with the Apple Distribution certificate in the keychain. An old
+# profile stays, because the upload takes the newest one that is still good.
+# chezmoi runs this again when a profile changes:
+{{ range $profiles -}}
+# {{ base . }}: {{ include . | sha256sum }}
+{{ end }}
+folder="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+mkdir -p "$folder"
+for profile in {{ joinPath .chezmoi.sourceDir "literal_private/apple-profiles" | quote }}/*.mobileprovision; do
+  # Xcode names each file after the UUID in it.
+  uuid=$(/usr/bin/openssl smime -inform DER -verify -noverify -in "$profile" 2>/dev/null | plutil -extract UUID raw -o - -)
+  cp "$profile" "$folder/$uuid.mobileprovision"
+done
+{{ end -}}
+{{ end -}}
