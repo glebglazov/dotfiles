@@ -37,6 +37,5 @@ private/mac-disk-audit/mac-build-clean
 .config/zed/keymap.json
 Library/LaunchAgents/com.glebglazov.peek.plist
 private/codex-code
-.zprofile
 private/.zprofile
 .config/git/config-automations

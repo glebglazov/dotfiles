@@ -112,3 +112,7 @@ export PATH="$PATH:$HOME/private/scripts"
   fi
 }
 {{- end }}
+
+# A login shell reads /etc/zprofile after this file, and that puts the system
+# folders first again. ~/.zprofile takes the order back from here.
+zshenv_path=("${path[@]}")

@@ -1,0 +1,12 @@
+# Read by a login bash or sh. Debian's own ~/.profile loads ~/.bashrc, so this
+# does too.
+if [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ]; then
+  . "$HOME/.bashrc"
+fi
+
+# ~/.zshenv holds my PATH. Ask zsh for it, so bash and sh find the same programs.
+# With no zsh, or an error in it, PATH stays as it is.
+if command -v zsh >/dev/null; then
+  zsh_path=$(zsh -c 'print -rn -- "$PATH"' </dev/null) && [ -n "$zsh_path" ] && export PATH="$zsh_path"
+  unset zsh_path
+fi
