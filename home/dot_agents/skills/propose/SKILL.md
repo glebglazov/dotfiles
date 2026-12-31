@@ -68,9 +68,9 @@ split.
   change. Low-risk work gets no question, and the number of parts is no
   reason.
 - **Order with a toggle.** The first part adds the toggle, off, and nothing
-  else. The other parts follow, each behind the toggle.
-  The last part ends the toggle, in a PR of its own. "Feature toggles" in the
-  global `AGENTS.md` has the rules.
+  else. Structural PRs follow it, then the other parts, each behind the
+  toggle. The last part ends the toggle, in a PR of its own. "Feature toggles"
+  in the global `AGENTS.md` has the rules.
 - **Other gates.** A compatibility path, and a seam that lets a check reach
   unfinished code, are new scope. Each enters the plan only through a
   decision that says what it adds to the code and changes for the user.

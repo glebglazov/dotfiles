@@ -76,9 +76,10 @@ command, or no answer from it, the policy is `ask`.
    again, push, and write their results in the PR. Wait until the CI is green,
    where there is one. A failure goes through the table, and when one is left
    that the user did not see, ask again. The go covers the change that the
-   user saw. When a conflict or a repair changes product code, a lander reads
-   it and asks again. Wait for each review that the repository requires, then
-   merge. Done when the PR is merged.
+   user saw, so a rebase with no conflict needs no new judge. When a conflict
+   or a repair changes product code, a lander reads it and asks again. Wait
+   for each review that the repository requires, then merge. Done when the PR
+   is merged.
 
 After the merge, the agent that made the worktree removes it, with its branch.
 Where the repository has `scripts/keeper_status.py`, run its `last-good` after
