@@ -75,7 +75,7 @@ part of it. It has these axes and a verdict. Fill each axis from the **merge sig
 `scripts/merge-signals`, first, and judge only what the signals cannot give.
 
 - 🧱 **Kind:** `🧱 structural` or `🎯 behavioural`, as the global `AGENTS.md`
-  defines them. A PR with one commit for each part gets its kind from its
+  defines them. A PR that lands a whole feature gets its kind from its
   commits: `🎯 behavioural` when one of them is. Red when one change, as
   defined there, is both: a structural change whose test assertions changed,
   or a behavioural change with a tidying that the behaviour does not need. For

@@ -44,22 +44,23 @@ is still forming costs attention.
 
 ## The order of the work
 
-The work is a row of **parts**. A part is one commit where the repository
-lands once, and one PR in the others (the Definition of done in the global
-`AGENTS.md`). Each part is **mergeable** and **testable**. Mergeable: a user
-who updates after any part gets a working product, and everything they can
-reach is finished. Testable: the user can install the product after the part
-and try what is built so far. A structural part shows nothing new, so there
-they test that nothing changed.
+The plan gives the scope, and the rough **parts** in their order. A part is a
+vertical slice: one thing that the user can reach and test when it is done.
+Each part is **mergeable** and **testable**. Mergeable: a user who updates
+after any part gets a working product, and everything they can reach is
+finished. Testable: the user can install the product after the part and try
+what is built so far.
 
-- **Order.** Structural parts go first. Then each part brings one finished
-  thing that the user can reach and test. Take out the old path in the part
-  that replaces it.
-- **Landings.** Where the repository lands once, show which parts land
-  together. One landing takes the whole feature. A feature of more than about
-  five parts, or one day, gets more landings, and each one works for a user.
-  What the `land` skill lists under "What lands alone" gets its own landing,
-  before the parts that need it.
+How the parts become commits is the builder's choice during the work, so the
+page leaves it out. The parts can change too, when the code shows a better
+split.
+
+- **PRs.** Where the repository lands once (the Definition of done in the
+  global `AGENTS.md`), the parts land together in one PR. Name another landing
+  only where one is needed: the feature is too big for about five parts or one
+  day, or a part is on the `land` skill's list "What lands alone". In the
+  other repositories each part is one PR, and structural PRs go first.
+- **Order.** Take out the old path in the part that replaces it.
 - **Toggle.** When the work has a ⚠️ high-risk item (the `debrief` skill's
   Merge assessment), ask one [decision](#decisions) for the whole feature:
   does it get a feature toggle? Name the risk. Recommend a toggle only when a
@@ -67,7 +68,7 @@ they test that nothing changed.
   change. Low-risk work gets no question, and the number of parts is no
   reason.
 - **Order with a toggle.** The first part adds the toggle, off, and nothing
-  else. The structural parts follow, then the rest, each behind the toggle.
+  else. The other parts follow, each behind the toggle.
   The last part ends the toggle, in a PR of its own. "Feature toggles" in the
   global `AGENTS.md` has the rules.
 - **Other gates.** A compatibility path, and a seam that lets a check reach

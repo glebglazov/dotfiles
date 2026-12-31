@@ -188,10 +188,10 @@ has `.agents/skills/land`, the same skill as my own copy. There the work has
 two stages:
 
 1. **Build** the whole feature on one branch, in a task worktree, from the
-   up-to-date default branch. Each part is one commit. After each part, run
-   the project's quick tests, lint and type checks, and run the change the way
-   a user would, where the project has a driver. Then push, so that I can test
-   the part.
+   up-to-date default branch. Choose the commits as you go: each one is one
+   change that works. After each part of the feature, run the project's quick
+   tests, lint and type checks, and run the change the way a user would, where
+   the project has a driver. Then push, so that I can test the part.
 2. **Land** the branch once, with the `land` skill, when the feature is built.
    Another agent checks it, opens the PR, and merges it or asks me. After
    about five parts, or one day, land what already works for a user, and
@@ -309,7 +309,7 @@ there is a body.
 
 - One PR does one thing. If the work does two things, make two PRs, and
   they merge one after the other. Where the repository lands once, the one
-  thing is a feature, and each part of it is a commit.
+  thing is a feature.
 - A **change** is one commit where the repository lands once, and one PR in
   the others. It is structural or behavioural, never both. A structural
   change is a tidying, such as a refactor, a rename or a move. It changes how

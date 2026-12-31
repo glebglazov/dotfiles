@@ -89,9 +89,9 @@ later, "What is left" lists it as the next PR.
 
 ## Parts
 
-A PR with more than one commit starts "What changed" with its parts, one line
-for each commit: what the user gets from it, and its kind when it is
-structural. A repair or a review fix is no part.
+A PR that lands more than one part starts "What changed" with one line for
+each part: what the user gets from it. A structural commit gets a line too,
+with its kind.
 
 ## Decisions
 

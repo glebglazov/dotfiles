@@ -8,7 +8,7 @@ changes, and what the human decided.>
 
 ## What changed
 
-<With more than one commit: one line for each part.>
+<With more than one part: one line for each.>
 
 <Behaviour first, then one view.>
 
