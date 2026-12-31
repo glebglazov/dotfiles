@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Applies the shell startup files to a small home folder with fake programs, and
+checks that each kind of shell finds those and not the ones in /usr/bin.
+Usage: tests/test-shell-path"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HOME = Path(__file__).resolve().parent.parent / "home"
+FILES = [n for n in ("zshenv", "zprofile", "profile") if any((HOME / f"dot_{n}{end}").exists() for end in ("", ".tmpl"))]
+SYSTEM = "/usr/bin:/bin:/usr/sbin:/sbin"
+failed = 0
+
+
+def check(name, ok, got):
+    global failed
+    failed += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} {name}" + ("" if ok else f"\n     {got}"))
+
+
+def program(path, text="#!/bin/sh\n"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    path.chmod(0o755)
+
+
+def run(*cmd, **env):
+    return subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp).resolve()
+    home = tmp / "home"
+    # vakhter's shims come first, then ~/.local/bin, then mise's shims.
+    want = {"ssh": home / "shims/ssh", "env": home / ".local/bin/env", "python3": home / ".local/share/mise/shims/python3"}
+    for path in want.values():
+        program(path)
+    program(home / ".local/bin/vakhter", """#!/bin/sh\necho 'path=("$HOME/shims" $path)'\n""")
+    # Two times: an entry in .chezmoiremove for one of the files fails only when the file exists.
+    for turn in "applies the files", "applies them again":
+        out = run("chezmoi", "--source", HOME, "--destination", home, "--persistent-state", tmp / "state.boltdb",
+                  "--no-tty", "--force", "apply", *(home / f".{n}" for n in FILES), **os.environ)
+        check(f"chezmoi {turn}", out.returncode == 0, out.stderr)
+
+    zsh, bash, sh = (shutil.which(name, path=SYSTEM) for name in ("zsh", "bash", "sh"))
+    base = {"HOME": str(home), "TERM": "dumb"}
+    which = "; ".join(f"command -v {name}" for name in want)
+    # A Pane starts a shell inside a shell, whose PATH has my folders already.
+    pane = run(zsh, "-c", 'print -rn -- "$PATH"', PATH=SYSTEM, **base).stdout
+    for start, path in ("a clean start", SYSTEM), ("a Pane", pane):
+        for shell, *flags in (zsh,), (zsh, "-l"), (zsh, "-i"), (zsh, "-l", "-i"), (bash, "-l"), (sh, "-l"):
+            out = run(shell, *flags, "-c", which, PATH=path, **base)
+            check(f"{' '.join([Path(shell).name, *flags])} from {start}", out.stdout.split() == [str(p) for p in want.values()], out)
+
+    if "profile" in FILES:
+        read = '. "$HOME/.profile"; echo "$PATH"'
+        program(tmp / "bin/zsh", "#!/bin/sh\nexit 1\n")
+        out = run(sh, "-c", read, PATH=f"{tmp}/bin:{SYSTEM}", **base)
+        check("a zsh that fails leaves PATH as it is", out.stdout == f"{tmp}/bin:{SYSTEM}\n", out)
+        out = run(sh, "-c", read, PATH="/nowhere", **base)
+        check("no zsh leaves PATH as it is", out.stdout == "/nowhere\n" and out.stderr == "", out)
+
+sys.exit(failed > 0)
