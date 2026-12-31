@@ -87,6 +87,12 @@ Evidence names the tests that pass before and after, and says that their
 assertions stayed the same. When the work found a tidying that it left for
 later, "What is left" lists it as the next PR.
 
+## Parts
+
+A PR with more than one commit starts "What changed" with its parts, one line
+for each commit: what the user gets from it, and its kind when it is
+structural. A repair or a review fix is no part.
+
 ## Decisions
 
 List each decision that changes the current state: a new approach, a change
@@ -181,3 +187,6 @@ Show concrete evidence that the change works, before and after. A screenshot
 is S-tier, when the environment is set up for it and the change is visual.
 Execution is A-tier: test results and console output. Name the exact test
 that failed before and passes now. Say what did not run.
+
+In a landing (the `land` skill), name each required check with its result,
+then each check that the lander added and why, then what did not run and why.

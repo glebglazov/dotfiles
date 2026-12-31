@@ -183,8 +183,24 @@ the request covers every step below, up to the end that the repository's
 merge policy names. Do not ask before each step. `merge-policy` prints the
 policy of the current repository, from `~/.agents/merge-policy.toml`.
 
-For `ask`, the default, `ask-on-any-risk` and `ask-on-big-risk`, the work ends
-in a mergeable PR:
+A repository **lands once** when its policy is `ask`, the default, or when it
+has `.agents/skills/land`. There the work has two stages:
+
+1. **Build** the whole feature on one branch, in a task worktree, from the
+   up-to-date default branch. Each part is one commit. After each part, run
+   the project's quick tests, lint and type checks, and run the change the way
+   a user would, where the project has a driver. Then push, so that I can test
+   the part.
+2. **Land** the branch once, with the `land` skill, when the feature is built.
+   Another agent checks it, opens the PR, and merges it or asks me. After
+   about five parts, or one day, land what already works for a user, and
+   continue on a new branch.
+
+When my request is done but the feature has more parts to build, stop with no
+PR, and end with one line: `NOT LANDED: <the parts left>`.
+
+Every other repository with `ask-on-any-risk` or `ask-on-big-risk` has a PR for
+each part, and the work ends in a mergeable PR:
 
 1. The change is in a task worktree, on a new branch from the up-to-date
    default branch.
@@ -199,8 +215,7 @@ in a mergeable PR:
    When a status whose name starts with `local/` is pending, or the project has
    `make local-check` and the last commit has no such status, GitHub does not
    run it: run `make local-check`, which posts it.
-5. `ask`: stop at the mergeable PR, and I give the go for the merge.
-   `ask-on-any-risk`: when the verdict is "✅ rather safe", get a second
+5. `ask-on-any-risk`: when the verdict is "✅ rather safe", get a second
    agent to judge the PR (the `debrief` skill, "Second judge"), then squash
    and merge when it agrees. On "👀 look first" from either of you, stop and
    give me its reason.
@@ -290,30 +305,34 @@ there is a body.
 ### Pull requests and merges
 
 - One PR does one thing. If the work does two things, make two PRs, and
-  they merge one after the other.
-- A PR is structural or behavioural, never both. A structural change is a
-  tidying, such as a refactor, a rename or a move. It changes how the code
-  is built and keeps what the code does. A behavioural change, such as a
+  they merge one after the other. Where the repository lands once, the one
+  thing is a feature, and each part of it is a commit.
+- A **change** is one commit where the repository lands once, and one PR in
+  the others. It is structural or behavioural, never both. A structural
+  change is a tidying, such as a refactor, a rename or a move. It changes how
+  the code is built and keeps what the code does. A behavioural change, such as a
   feature or a fix, changes what the code does. When the kind is not
   clear, the change is behavioural.
-- Before you start a PR, decide its kind. Say it in your next message and in
-  the PR body, and go on.
-- When a tidying makes the behavioural change easier, make the structural PR
-  first. Start the behavioural branch on top of the structural one, and open
-  its PR against the structural branch. After the structural PR merges,
+- Before you start a change, decide its kind. Say it in your next message and
+  in the PR body, and go on.
+- When a tidying makes the behavioural change easier, make the structural
+  change first. With a PR for each, start the behavioural branch on top of the
+  structural one, and open its PR against the structural branch. After the structural PR merges,
   rebase the behavioural branch onto the default branch and retarget its PR.
 - When you find a tidying during behavioural work, write it down and keep
-  the behavioural PR as it is. Propose the tidying as its own PR after
+  the behavioural change as it is. Propose the tidying as its own PR after
   the behavioural one merges.
-- In a structural PR, the test assertions stay the same, and the tests pass
+- In a structural change, the test assertions stay the same, and the tests pass
   before and after. A test file changes only to follow a rename or a move.
   If an assertion must change, the change is behavioural.
-- When you merge a PR, squash and merge it: the whole PR becomes one
-  commit. Make the squash commit's subject and body follow the commit rules
-  above, not the default list of the PR's commits.
+- Where the repository lands once, the `land` skill names the merge method and
+  what to do with a failed check. In the others, squash and merge: the whole
+  PR becomes one commit. When you squash, make the squash commit's subject and
+  body follow the commit rules above, not the default list of the PR's
+  commits.
 - The PR title follows the commit rules too, because it becomes the subject of
   the squash commit.
-- Before you merge, make sure the checks pass. If a check is still running,
+- Before a merge with no landing, make sure the checks pass. If a check is still running,
   wait for it. If it fails because of the CI infrastructure (no runner, a
   cancel at a time limit), run it again once. If it still fails, or a test
   fails, tell me and do not merge.

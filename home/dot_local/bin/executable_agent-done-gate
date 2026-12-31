@@ -11,6 +11,10 @@ not support, or not merged where the policy lets the agent merge), it answers
 as its next instruction. It blocks at most once per stop, and it allows a
 reply that ends with a "BLOCKED:" or "WAITING:" line.
 
+Where the repository lands once (its policy is ask, or it has the land skill),
+the PR comes at the end of the whole feature. There a "NOT LANDED:" line lets
+an agent stop with no PR, when its work is pushed.
+
 --shadow blocks nothing: it only logs what it would block, so the rules can
 be checked against real sessions first. Every stop is logged to
 ~/.local/state/agent-done-gate/log.jsonl.
@@ -25,6 +29,7 @@ from datetime import datetime, timedelta, timezone
 
 LOG = os.path.expanduser("~/.local/state/agent-done-gate/log.jsonl")
 ESCAPE = re.compile(r"^\s*`?(BLOCKED|WAITING):", re.M)
+NOT_LANDED = re.compile(r"^\s*`?NOT LANDED:", re.M)
 # Agents also write "**Merge** ✅", so the line needs only the word and a verdict.
 MERGE_LINE = re.compile(r"^[^\w\n]*Merge\b.*(?:✅ rather safe|👀 look first).*$", re.M)
 AXES_LINE = re.compile(r"^(?:🧱|🎯).*$", re.M)
@@ -147,7 +152,11 @@ def merged_just_now(pr):
     return datetime.now(timezone.utc) - at < timedelta(hours=1)
 
 
-def missing_steps(cwd):
+def lands_once(top, policy):
+    return policy == "ask" or os.path.exists(os.path.join(top, ".agents/skills/land"))
+
+
+def missing_steps(cwd, reply=""):
     """Return (verdict, details). verdict is 'allow:<why>' or 'block'."""
     top = git(cwd, "rev-parse", "--show-toplevel")
     if not top:
@@ -187,7 +196,12 @@ def missing_steps(cwd):
         return "allow:gh-unavailable", missing
     if r.returncode != 0:
         if "no pull requests found" in r.stderr.lower():
-            return "block", missing + ["no PR"]
+            if not lands_once(top, policy):
+                return "block", missing + ["no PR"]
+            if NOT_LANDED.search(reply):
+                return ("block", missing) if missing else ("allow:not-landed", [])
+            return "block", missing + ["no PR: land the branch with the land skill, or, when the feature has "
+                                       "more parts to build, end with a `NOT LANDED: <the parts left>` line"]
         return "allow:gh-unavailable", missing
     pr = json.loads(r.stdout)
     gaps = assessment_gaps(pr, policy)
@@ -219,12 +233,13 @@ def main():
     shadow = "--shadow" in sys.argv[1:]
     event = json.load(sys.stdin)
     cwd = event.get("cwd") or os.getcwd()
+    reply = last_assistant_text(event)[-2000:]
     if event.get("stop_hook_active"):
         verdict, missing = "allow:already-blocked-once", []
-    elif ESCAPE.search(last_assistant_text(event)[-2000:]):
+    elif ESCAPE.search(reply):
         verdict, missing = "allow:escape-line", []
     else:
-        verdict, missing = missing_steps(cwd)
+        verdict, missing = missing_steps(cwd, reply)
 
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     with open(LOG, "a") as f:

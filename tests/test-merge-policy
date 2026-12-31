@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in ("merge-policy", "agent-done-gate"):
         (tools / name).write_bytes((BIN / f"executable_{name}").read_bytes())
         (tools / name).chmod(0o755)
-    (tools / "gh").write_text('#!/bin/sh\ncat "$FAKE_PR"\n')
+    (tools / "gh").write_text('#!/bin/sh\n[ -e "$FAKE_PR" ] || { echo "no pull requests found" >&2; exit 1; }\ncat "$FAKE_PR"\n')
     (tools / "gh").chmod(0o755)
     env = {**os.environ, "HOME": str(tmp), "PATH": f"{tools}:{os.environ['PATH']}",
            "MERGE_POLICY_FILE": str(tmp / "policy.toml"), "FAKE_PR": str(tmp / "pr.json"),
@@ -122,6 +122,26 @@ with tempfile.TemporaryDirectory() as tmp:
           gate(big_risk, safe, axes=f"{SAFE} · 🎚 on for everybody: New scroll", checks=GREEN), "")
     check("Gleb merged the PR that ends a toggle: done",
           gate(any_risk, safe, axes=toggle_ends, state="MERGED"), "")
+
+    def no_pr(value, reply="Done."):
+        policy(value)
+        (tmp / "pr.json").unlink(missing_ok=True)
+        r = run(work, "agent-done-gate", stdin=json.dumps({"cwd": str(work), "last_assistant_message": reply}))
+        assert r.stderr == "", r.stderr
+        return json.loads(r.stdout)["reason"] if r.stdout else ""
+
+    left = "Part 1 works.\n\nNOT LANDED: the settings screen"
+    check("ask, no PR: land it", no_pr("ask"), "land the branch with the land skill")
+    check("ask, no PR, parts left: stop is right", no_pr("ask", left), "")
+    check("a PR for each part: parts left is no reason", no_pr(big_risk, left), "no PR")
+    (work / ".agents/skills/land").mkdir(parents=True)
+    check("big risk, with the land skill, parts left: stop is right", no_pr(big_risk, left), "")
+    check("big risk, with the land skill, no PR: land it", no_pr(big_risk), "land the branch with the land skill")
+    (work / ".agents/skills/land").rmdir()
+    git(work, "commit", "-q", "--allow-empty", "-m", "part 2")
+    check("parts left, and the last one not pushed: push it", no_pr("ask", left), "not pushed")
+    git(work, "push", "-q")
+    sha = git(work, "rev-parse", "HEAD")
 
     def local(state):
         return [{"__typename": "StatusContext", "context": "local/ios", "state": state}]

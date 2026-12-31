@@ -1,10 +1,11 @@
 # How far an agent takes a build request in each repository.
 # Read through `merge-policy`; the Definition of done in AGENTS.md says what
 # each value means.
-#   ask             - end at a mergeable PR; Gleb gives the go for the merge
-#   ask-on-any-risk - squash-merge when CI is green and a second agent agrees
+#   ask             - end at a mergeable PR; Gleb gives the go for the merge.
+#                     Every work repository has it
+#   ask-on-any-risk - merge when CI is green and a second agent agrees
 #                     that the change is "✅ rather safe"
-#   ask-on-big-risk - squash-merge when the agent judges that the door is two-way
+#   ask-on-big-risk - merge when the agent judges that the door is two-way
 #                     and the change is verified; red CI stops it
 #   direct          - no worktree, no PR: commit on the default branch and push
 default = "ask"
@@ -17,6 +18,5 @@ default = "ask"
 "glebglazov/vibe-coding-done-right" = "ask-on-big-risk"
 "glebglazov/membr" = "ask-on-big-risk"
 "glebglazov/vakhter" = "ask-on-any-risk"
-"tripledotstudios/tdg-vibe-app-template" = "ask-on-any-risk"
 # The private repositories, whose names stay out of this public one
 {{ includeTemplate (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/merge-policy-repos.toml") . | trim }}
