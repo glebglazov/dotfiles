@@ -66,9 +66,10 @@ In this order:
 3. **Core abstractions.** A code view in the shape of the change, from step 2.
 4. **Flows.** One diagram for each flow: a sequence, state or relation
    diagram, before and after, with the failure path.
-5. **The work.** One short table: the PRs in the order of the work, with
-   their owners when they are not the human. Rollout steps with their checks,
-   and risks with rollback, only when the order of deploys matters.
+5. **The work.** One short table: the rough parts in their order (the
+   `propose` skill), and the PRs they land in, with their owners when they are
+   not the human. Rollout steps with their checks, and risks with rollback,
+   only when the order of deploys matters.
 6. **Not decided.** The small open questions with your recommendation, and
    the facts not yet checked, each with its label.
 7. **Changes.** A `<section id="changes">`, empty until the work changes

@@ -8,6 +8,8 @@ changes, and what the human decided.>
 
 ## What changed
 
+<With more than one part: one line for each.>
+
 <Behaviour first, then one view.>
 
 ## Decisions

@@ -74,11 +74,13 @@ what becomes the PR, whether or not the PR exists yet. Uncommitted work is not
 part of it. It has these axes and a verdict. Fill each axis from the **merge signals**, the JSON of
 `scripts/merge-signals`, first, and judge only what the signals cannot give.
 
-- 🧱 **Kind:** `🧱 structural` or `🎯 behavioural`, as the global
-  `AGENTS.md` defines them. Red when the change is both: a structural change
-  whose test assertions changed, or a behavioural change with a tidying that
-  the behaviour does not need. For a structural change, verification is the
-  tests that pass before and after with the same assertions.
+- 🧱 **Kind:** `🧱 structural` or `🎯 behavioural`, as the global `AGENTS.md`
+  defines them. A PR that lands a whole feature gets its kind from its
+  commits: `🎯 behavioural` when one of them is. Red when one change, as
+  defined there, is both: a structural change whose test assertions changed,
+  or a behavioural change with a tidying that the behaviour does not need. For
+  a structural change, verification is the tests that pass before and after
+  with the same assertions.
 - 🚪 **Door:** `one-way` or `two-way`. You can walk back through a two-way
   door, but not a one-way door. Destructive actions and hard-to-reverse
   decisions are one-way. A migration is one-way, unless you proved that the
@@ -95,6 +97,8 @@ part of it. It has these axes and a verdict. Fill each axis from the **merge sig
   the rest. Otherwise name the gap: a behaviour with no evidence, a failing
   or pending CI check, or the changed lines the coverage report shows as
   uncovered. A test that should cover a behaviour and did not run is a gap.
+  In a landing (the `land` skill), each required check passed, and the PR
+  names what did not run: a suite that cannot see the change is no gap.
   With checks `no-pr` or `none`, the evidence alone decides. For a change
   behind a toggle that is off, the changed behaviour is the off state: prove
   that nothing changes there. What only the user's use of the new path can
@@ -121,7 +125,8 @@ else           → 👀 look first: <the first reason, in a few words>
 ```
 
 The verdict describes the change. Who merges it follows from the merge policy,
-in step 5 of the Definition of done: with `ask-on-big-risk`, a "👀 look first"
+in step 6 of the `land` skill, or step 5 of the Definition of done where the
+repository has a PR for each part. With `ask-on-big-risk`, a "👀 look first"
 can merge without the human. Its Merge line keeps the verdict and adds why:
 `**Merge:** 👀 look first: <reason>. Merged on green: two-way door, verified.`
 
@@ -130,6 +135,11 @@ can merge without the human. Its Merge line keeps the verdict and adds why:
 Where `merge-policy` prints `ask-on-any-risk`, an agent that did not write the
 change confirms a "✅ rather safe" before the merge. A "👀 look first" goes to
 the human as it is.
+
+In a landing, the lander is that agent: it makes the merge assessment itself
+and writes the "judged by" part with the head commit. When it changed product
+code, it is an author too, and under every policy the steps below get another
+judge.
 
 1. **Start the judge** when the PR is open and its checks are green. Use a
    fresh sub-agent, because a fork of you has already made up its mind. Give

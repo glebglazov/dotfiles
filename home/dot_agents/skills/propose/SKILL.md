@@ -32,43 +32,52 @@ is still forming costs attention.
    from what the reader sees today: the real UI, output, command or status.
    Then show what the change does to it, one layer per section. Write 2–3
    prediction questions, about the change only. List the
-   [decisions](#decisions). When the plan ships as code in more than one PR,
-   put the PRs in [the order of the work](#the-order-of-the-work). Done when
+   [decisions](#decisions). When the plan ships as code in more than one part,
+   put the parts in [the order of the work](#the-order-of-the-work). Done when
    each section has one claim as its heading and one view from the core's
    Views, each prediction question has the section that answers it, each
-   decision names the section after which the reader has its context, and
-   each PR is mergeable and testable.
+   decision names the section after which the reader has its context, and each
+   part is mergeable and testable.
 3. **Write, check and deliver.** Do the core's steps in order, each to its own
    Done. Check yourself comes before `#decisions`. Done when the core's
    Deliver step is done.
 
 ## The order of the work
 
-Each PR is **mergeable** and **testable**. Mergeable: a user who updates after
-any PR gets a working product, and everything they can reach is finished.
-Testable: the user can install the product after the PR and try what is built
-so far. A structural PR shows nothing new, so there they test that nothing
-changed.
+The plan gives the scope, and the rough **parts** in their order. A part is a
+vertical slice: one thing that the user can reach and test when it is done.
+Each part is **mergeable** and **testable**. Mergeable: a user who updates
+after any part gets a working product, and everything they can reach is
+finished. Testable: the user can install the product after the part and try
+what is built so far.
 
-- **Order.** Structural PRs go first. Then each PR brings one finished part
-  that the user can reach and test. Take out the old path in the PR that
-  replaces it.
+How the parts become commits is the builder's choice during the work, so the
+page leaves it out. The parts can change too, when the code shows a better
+split.
+
+- **PRs.** Where the repository lands once (the Definition of done in the
+  global `AGENTS.md`), the parts land together in one PR. Name another landing
+  only where one is needed: the feature is too big for about five parts or one
+  day, or a part is on the `land` skill's list "What lands alone". In the
+  other repositories each part is one PR, and structural PRs go first.
+- **Order.** Take out the old path in the part that replaces it.
 - **Toggle.** When the work has a ⚠️ high-risk item (the `debrief` skill's
   Merge assessment), ask one [decision](#decisions) for the whole feature:
   does it get a feature toggle? Name the risk. Recommend a toggle only when a
   revert is not enough, because only the user's real use can prove the
-  change. Low-risk work gets no question, and the number of PRs is no reason.
-- **Order with a toggle.** The first PR adds the toggle, off, and nothing
-  else. The structural PRs follow, then the parts, each behind the toggle.
-  The last PR ends the toggle. "Feature toggles" in the global `AGENTS.md`
-  has the rules.
+  change. Low-risk work gets no question, and the number of parts is no
+  reason.
+- **Order with a toggle.** The first part adds the toggle, off, and nothing
+  else. Structural PRs follow it, then the other parts, each behind the
+  toggle. The last part ends the toggle, in a PR of its own. "Feature toggles"
+  in the global `AGENTS.md` has the rules.
 - **Other gates.** A compatibility path, and a seam that lets a check reach
   unfinished code, are new scope. Each enters the plan only through a
   decision that says what it adds to the code and changes for the user.
 - Where the project accepts a planned break between phases, say on the page
-  which PR breaks what, and until which PR.
-- Say on the page, for each PR, what the user can test after it, and how.
-  When a row of PRs leaves nothing new to test, look for another order.
+  which part breaks what, and until which part.
+- Say on the page, for each part, what the user can test after it, and how.
+  When a row of parts leaves nothing new to test, look for another order.
 
 ## Decisions
 
