@@ -119,8 +119,12 @@ command_palettes:
     show: [topic, settled, session, session-path, window, agent, command]
 
 # Logs CPU, freezes and Bursts to ~/Library/Logs/Muxify/. Off by default.
+# `record_panes` keeps the last 5 minutes of each Pane in memory, for the
+# Command Save Pane Recording. It is on to find why text that nobody typed
+# shows in a Pane.
 diagnostics:
   enabled: true
+  record_panes: true
 
 # The Chat View is in development and off by default.
 chat_view:
