@@ -55,6 +55,9 @@ with tempfile.TemporaryDirectory() as tmp:
             out = run(shell, *flags, "-c", which, PATH=path, **base)
             check(f"{' '.join([Path(shell).name, *flags])} from {start}", out.stdout.split() == [str(p) for p in want.values()], out)
 
+    if "zprofile" in FILES:
+        out = run(zsh, "-f", "-c", 'source "$HOME/.zprofile"; print -r -- "$PATH"', PATH=SYSTEM, **base)
+        check("a .zprofile without its .zshenv leaves PATH as it is", out.stdout == f"{SYSTEM}\n", out)
     if "profile" in FILES:
         read = '. "$HOME/.profile"; echo "$PATH"'
         program(tmp / "bin/zsh", "#!/bin/sh\nexit 1\n")

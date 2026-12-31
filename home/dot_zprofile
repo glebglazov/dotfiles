@@ -1,0 +1,6 @@
+# /etc/zprofile ran after ~/.zshenv: path_helper on macOS moves /usr/bin to the
+# front, and /etc/profile on some Linux systems sets a new PATH. Put the order of
+# ~/.zshenv first again, so a login shell runs the same ssh and python3.
+typeset -U path
+# No quotes: quoted, a missing zshenv_path is an empty entry, the current folder.
+path=($zshenv_path $path)
