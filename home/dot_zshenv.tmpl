@@ -58,6 +58,16 @@ export GH_TOKEN="vakhter://github#work"
 # GitHub answers 401 to a token reference. ~/.npmrc reads this name.
 export GITHUB_NPM_TOKEN="vakhter://github#work"
 export TODOIST_API_TOKEN="vakhter://todoist#you"
+{{- if eq .chezmoi.os "darwin" }}
+# make testflight of my apps: a certificate of this Mac signs, and asc uploads
+# with the App Store Connect key that vakhter holds. One approval covers one
+# upload. An app needs scripts/ios-testflight 3 for it.
+export IOS_TESTFLIGHT_UPLOAD=asc
+export IOS_TESTFLIGHT_RUN=testflight-run
+export ASC_GATEWAY_TOKEN="vakhter://app-store-connect#team"
+export ASC_BEARER_TOKEN_COMMAND=asc-gateway-token
+export ASC_TIMEOUT=120s
+{{- end }}
 fi
 {{- end }}
 
