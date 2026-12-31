@@ -12,8 +12,7 @@ let shown = [
   "pl.maketheweb.cleanshotx",
   "com.superultra.Homerow",
   "glebglazov.vcdr-mac",
-  "dev.glebglazov.vakhter",
-  "com.glebglazov.vakhter",
+  "me.glebglazov.vakhter",
 ]
 
 enum Switch {
