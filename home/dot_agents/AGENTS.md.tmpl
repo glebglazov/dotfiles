@@ -197,7 +197,8 @@ has `.agents/skills/land`. There the work has two stages:
    continue on a new branch.
 
 When my request is done but the feature has more parts to build, stop with no
-PR, and end with one line: `NOT LANDED: <the parts left>`.
+PR, and end with one line: `NOT LANDED: <the parts left>`. After one day, the
+branch lands.
 
 Every other repository with `ask-on-any-risk` or `ask-on-big-risk` has a PR for
 each part, and the work ends in a mergeable PR:
@@ -224,9 +225,9 @@ each part, and the work ends in a mergeable PR:
    "👀 look first", when the 🚪 door and the 🔬 verification are green. When
    one of them is red, stop and give me its reason.
 
-For `direct`, there is no worktree and no PR. Work in the current checkout
-on the default branch. When the checks of step 2 pass, commit only the files
-you changed, pull with rebase, and push.
+For `direct`, there is no worktree and no PR. Work in the current checkout on
+the default branch. When the project's tests, lint and type checks pass,
+commit only the files you changed, pull with rebase, and push.
 
 Settle a small open question with your recommendation. List it in the PR
 body under "Decisions I made", or in the commit body for `direct`.
@@ -267,6 +268,7 @@ below, they win. pstack's Autonomy section applies to the rest.
 
 I must be able to install the product after each PR, turn on the toggles of the
 work, and test its current state. With the toggles off, it works as before.
+Where a repository lands once, each PR here is one landing.
 
 - I decide each toggle in the proposal, by risk. Most work gets none, and one
   feature gets one at most. When you find during the work a risk that only my

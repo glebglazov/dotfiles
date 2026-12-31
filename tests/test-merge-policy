@@ -142,6 +142,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check("parts left, and the last one not pushed: push it", no_pr("ask", left), "not pushed")
     git(work, "push", "-q")
     sha = git(work, "rev-parse", "HEAD")
+    git(main, "worktree", "add", "-q", "-b", "old", str(tmp / "old"), "origin/main")
+    git(tmp / "old", "commit", "-q", "--allow-empty", "-m", "part 1", "--date=2 days ago")
+    git(tmp / "old", "push", "-q", "-u", "origin", "old")
+    r = run(tmp / "old", "agent-done-gate", stdin=json.dumps({"cwd": str(tmp / "old"), "last_assistant_message": left}))
+    check("parts left, on a branch older than a day: land it", r.stdout, "more than one day old")
 
     def local(state):
         return [{"__typename": "StatusContext", "context": "local/ios", "state": state}]

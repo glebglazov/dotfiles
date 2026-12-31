@@ -32,7 +32,7 @@ The repository tells which full run it has:
    read each job. Done when every suite has a result: passed, failed, or did
    not run and why. A suite that did not run is not a pass.
 3. **When all passed**, run `scripts/keeper_status.py good <commit>`, and go to
-   step 6.
+   step 6. With the CI, only go to step 6.
 4. **When something is red**, list each failure in one issue, new or already
    open, and run `scripts/keeper_status.py red <commit> <issue>`. With the CI,
    the list goes in your report. Then find the cause of each: the test, the
@@ -40,7 +40,8 @@ The repository tells which full run it has:
    commits between the last good commit and this one. Done when each failure
    has a cause that you proved with a run.
 5. **Bring it back to green.** Each repair and each revert lands with the
-   `land` skill, so the merge policy decides about it too.
+   `land` skill, so the merge policy decides about it too. In a repository
+   that does not land once, it gets a PR by the Definition of done.
    - Repair first. When no picked check covered the fault, correct the map of
      `scripts/pick-checks` in the same landing.
    - Revert the landing after two repairs that failed, or when a repair needs

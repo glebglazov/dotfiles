@@ -74,13 +74,13 @@ what becomes the PR, whether or not the PR exists yet. Uncommitted work is not
 part of it. It has these axes and a verdict. Fill each axis from the **merge signals**, the JSON of
 `scripts/merge-signals`, first, and judge only what the signals cannot give.
 
-- 🧱 **Kind:** `🧱 structural` or `🎯 behavioural`, as the global
-  `AGENTS.md` defines them. A PR with one commit for each part gets its kind
-  from its commits: `🎯 behavioural` when one of them is. Red when one commit
-  is both, or the PR of a repository that squashes is: a structural change
-  whose test assertions changed, or a behavioural change with a tidying that
-  the behaviour does not need. For a structural change, verification is the
-  tests that pass before and after with the same assertions.
+- 🧱 **Kind:** `🧱 structural` or `🎯 behavioural`, as the global `AGENTS.md`
+  defines them. A PR with one commit for each part gets its kind from its
+  commits: `🎯 behavioural` when one of them is. Red when one change, as
+  defined there, is both: a structural change whose test assertions changed,
+  or a behavioural change with a tidying that the behaviour does not need. For
+  a structural change, verification is the tests that pass before and after
+  with the same assertions.
 - 🚪 **Door:** `one-way` or `two-way`. You can walk back through a two-way
   door, but not a one-way door. Destructive actions and hard-to-reverse
   decisions are one-way. A migration is one-way, unless you proved that the

@@ -1,6 +1,6 @@
 ---
 name: land
-description: "Land finished work: an agent that did not write the change checks the whole branch, writes its PR, and merges it or asks for the go, as the merge policy says. Use when the work on a branch is built, when the user says to land it, or when they give the go for a PR that waits."
+description: "Land finished work in a repository that lands once (its merge policy is `ask`, or it has `.agents/skills/land`): an agent that did not write the change checks the whole branch, writes its PR, and merges it or asks for the go, as the merge policy says. Use when the work on a branch is built, when the user says to land it, or when they give the go for a PR that waits."
 ---
 
 # land
@@ -14,14 +14,18 @@ command, or no answer from it, the policy is `ask`.
 
 ## Steps
 
-1. **Take the role.** When you wrote no part of the change, you are the
-   lander. When you wrote a part, start a fresh sub-agent as the lander, not a
-   fork of you. Give it the worktree, the request in the user's own words, the
-   decisions the user made, the checks you ran, and this file, to follow from
-   step 2 to the end of step 6. Its report comes to you, so pass its question
-   on to the user. With no way to start a sub-agent, land it yourself, write
-   in the PR that its author checked it, and ask for the go under every
-   policy. Done when one agent has the role.
+1. **Check that the repository lands once**: its policy is `ask`, or it has
+   `.agents/skills/land`. In any other repository, stop, and follow the
+   Definition of done, which has a PR for each part. Only a user who asks for
+   a landing there by name changes that. Then **take the role.** When you
+   wrote no part of the change, you are the lander. When you wrote a part,
+   start a fresh sub-agent as the lander, not a fork of you. Give it the
+   worktree, the request in the user's own words, the decisions the user made,
+   the checks you ran, and this file, to follow from step 2 to the end of step
+   6. Its report comes to you, so pass its question on to the user. With no
+   way to start a sub-agent, land it yourself, write in the PR that its author
+   checked it, and ask for the go under every policy. Done when one agent has
+   the role.
 2. **Read the whole change**, from the merge base with the default branch to
    `HEAD`, against the request. Write down what it can break. When a part
    [lands alone](#what-lands-alone) and the branch has more than that part,
@@ -64,13 +68,16 @@ command, or no answer from it, the policy is `ask`.
    To merge, use [the repository's method](#the-merge-method). To ask, give
    the PR, what changes for its users, what no check covered, each failure you
    left, and the first reason to look. End with `BLOCKED: <PR> — land it?`.
+   The go is the user's answer to that question. Their earlier request to land
+   the work starts a landing, and is no go.
    Done when the PR is merged, or the question is with the user.
 7. **After the go**, any agent can finish, the author too. Look at the default
-   branch again. With `ask`, when it moved, rebase, push, and wait for the CI.
-   The go covers the change that the user saw. When a conflict or a repair
-   changes what the PR does, a lander reads it and asks again. Wait for each
-   review that the repository requires, then merge. Done when the PR is
-   merged, and the worktree and its branch are removed.
+   branch again. With `ask`, when it moved, rebase and push. Wait until the CI
+   is green. A failure goes through the table, and when one is left that the
+   user did not see, ask again. The go covers the change that the user saw.
+   When a conflict or a repair changes what the PR does, a lander reads it and
+   asks again. Wait for each review that the repository requires, then merge.
+   Done when the PR is merged, and the worktree and its branch are removed.
 
 Where the repository has `scripts/keeper_status.py`, run its `last-good` after
 the merge. When that commit is more than a day old, propose `/keep` to the
