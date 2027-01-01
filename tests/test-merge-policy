@@ -65,13 +65,13 @@ with tempfile.TemporaryDirectory() as tmp:
         r = run(work, "merge-policy")
         return r.stdout + r.stderr
 
-    def gate(value, merge, label="**Merge:**", axes=SAFE, state="OPEN", minutes=5, checks=()):
+    def gate(value, merge, label="**Merge:**", axes=SAFE, state="OPEN", minutes=5, checks=(), more=""):
         policy(value)
         merged = datetime.now(timezone.utc) - timedelta(minutes=minutes)
         (tmp / "pr.json").write_text(json.dumps({
             "state": state, "headRefOid": sha, "statusCheckRollup": list(checks),
             "mergedAt": merged.strftime("%Y-%m-%dT%H:%M:%SZ") if state == "MERGED" else None,
-            "body": f"{axes}\r\n{label} {merge}\r\n\r\nText that quotes ✅ rather safe.\r\n"}))
+            "body": f"{axes}\r\n{label} {merge}\r\n\r\nText that quotes ✅ rather safe.\r\n{more}"}))
         r = run(work, "agent-done-gate", stdin=json.dumps({"cwd": str(work), "last_assistant_message": "Done."}))
         assert r.stderr == "", r.stderr
         return json.loads(r.stdout)["reason"] if r.stdout else ""
@@ -137,7 +137,41 @@ with tempfile.TemporaryDirectory() as tmp:
     (work / ".agents/skills/land").mkdir(parents=True)
     check("big risk, with the land skill, parts left: stop is right", no_pr(big_risk, left), "")
     check("big risk, with the land skill, no PR: land it", no_pr(big_risk), "land the branch with the land skill")
+    (tmp / "pr.json").unlink(missing_ok=True)
+
+    flaky = [{"__typename": "CheckRun", "name": "ui tests", "status": "COMPLETED", "conclusion": "FAILURE"}, *GREEN]
+    named = f"- Left red: `ui tests` at {sha[:7]} — https://github.com/acme/shop/actions/runs/12\r\n"
+    check("a landing with a red check that the PR names: merge it", gate(big_risk, look, checks=flaky, more=named), "not merged")
+    check("a landing that merged with a red check it names: done",
+          gate(big_risk, look, checks=flaky, more=named, state="MERGED"), "")
+    check("a landing with a red check that nobody names", gate(big_risk, look, checks=flaky), "CI failing")
+    check("a landing that names the red check with no proof",
+          gate(big_risk, look, checks=flaky, more=f"Left red: `ui tests` at {sha[:7]} — TODO\r\n"), "CI failing")
+    check("a landing that named the red check of an older commit",
+          gate(big_risk, look, checks=flaky, more=named.replace(sha[:7], "0000000")), "CI failing")
+    check("a landing with two red checks of one name",
+          gate(big_risk, look, checks=[flaky[0], {**flaky[0], "workflowName": "nightly"}], more=named), "CI failing")
+    check("a landing with the line only in a comment or an example",
+          gate(big_risk, look, checks=flaky, more=f"<!--\r\n{named}-->\r\n```text\r\n{named}```\r\n> {named}"), "CI failing")
+    check("a landing with the line only in a code block that nobody closed",
+          gate(big_risk, look, checks=flaky, more=f"  ~~~\r\n{named}"), "CI failing")
+    check("a landing that names a check that could not start",
+          gate(big_risk, look, checks=[{**flaky[0], "conclusion": "STARTUP_FAILURE"}], more=named), "CI failing")
+    check("a landing with a second red check", gate(big_risk, look, checks=[*flaky, *FAILED], more=named), "CI failing")
+    check("a landing whose named check still runs: wait",
+          gate(big_risk, look, checks=[{**flaky[0], "status": "IN_PROGRESS", "conclusion": None}], more=named), "still running")
+    red_local = [{"__typename": "StatusContext", "context": "local/ios", "state": "FAILURE"}]
+    (work / "Makefile").write_text("local-check:\n\ttrue\n")
+    check("a landing with a known failure of the local check that the PR names: merge it",
+          gate(big_risk, look, checks=red_local, more=named.replace("ui tests", "local/ios")), "not merged")
+    check("a landing cannot name a local check that did not run",
+          gate(big_risk, look, more=named.replace("ui tests", "local/ios")), "run `make local-check`")
+    (work / "Makefile").unlink()
+    check("a landing whose line is bold, with a Markdown link and no dash: merge it",
+          gate(big_risk, look, checks=flaky, more=f"**Left red:** `ui tests` at `{sha}`, [run 12](https://github.com/a/b/runs/12)"),
+          "not merged")
     (work / ".agents/skills/land").rmdir()
+    check("with no landing, a named red check still stops", gate(big_risk, look, checks=flaky, more=named), "CI failing")
     git(work, "commit", "-q", "--allow-empty", "-m", "part 2")
     check("parts left, and the last one not pushed: push it", no_pr("ask", left), "not pushed")
     git(work, "push", "-q")
