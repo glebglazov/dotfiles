@@ -1,1 +1,1 @@
-{{ onepasswordRead "op://Private/wkixwlqo5i7o5ngeq5tuvgswuu/public_key" .onepasswordPersonalAccount }}
+{{ includeTemplate (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/ssh-signing-key.pub") . | trim }}

@@ -1,0 +1,15 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Reads 1Password only for a provider that the file does not have, so a later
+       apply, diff or status does not ask for it. To rotate a key, delete its
+       provider from ~/.pi/agent/auth.json and apply the file again. */ -}}
+{{- $keys := dict "opencode-go" "op://Private/asf36p6fwjhjmlk4ivzxxpt5kq/password" -}}
+{{- $auth := dict -}}
+{{- if trim .chezmoi.stdin }}{{ $auth = fromJson .chezmoi.stdin }}{{ end -}}
+{{- $out := .chezmoi.stdin -}}
+{{- range $provider, $reference := $keys -}}
+{{-   if not (hasKey $auth $provider) -}}
+{{-     $_ := set $auth $provider (dict "type" "api_key" "key" (onepasswordRead $reference $.onepasswordPersonalAccount)) -}}
+{{-     $out = toPrettyJson $auth -}}
+{{-   end -}}
+{{- end -}}
+{{- $out -}}
