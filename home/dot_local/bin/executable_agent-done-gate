@@ -41,9 +41,10 @@ BIG_RISKS = [re.compile(axis + r" \$\\color\{(green|red)\}") for axis in "🚪�
 # The PR that ends a feature toggle: it merges only on Gleb's go.
 TOGGLE_ENDS = re.compile(r"🎚[^·]*\bon for everybody\b")
 JUDGED = re.compile(r"judged by a second agent at `?([0-9a-f]{7,40})")
-# Left red: `<check>` at <commit> — <link to the run that proves that it is flaky or known>
-LEFT_RED = re.compile(r"^(?:[-*] )?Left red: `([^`\n]+)` at `?([0-9a-f]{7,40})`? — https://\S+/\S+", re.M)
-NOT_SAID = re.compile(r"<!--.*?-->|^```.*?^```", re.M | re.S)
+# Left red: `<check>` at <commit>: <link to the run that proves that it is flaky or known>
+LEFT_RED = re.compile(r"^(?:[-*] )?\**Left red:?\**:? `([^`\n]+)` at `?([0-9a-f]{7,40})\b[^\n]*?https://[^\s/]+/\w", re.M)
+# An example: a comment or a code block, also one that nobody closed.
+NOT_SAID = re.compile(r"<!--.*?(?:-->|\Z)|^ *(```|~~~).*?(?:^ *\1|\Z)", re.M | re.S)
 LOCAL_CHECK = re.compile(r"^local-check\s*:(?!=)", re.M)
 CHECK_FAIL = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 
@@ -109,14 +110,12 @@ def check_name(check):
     return check.get("name") or check.get("context")
 
 
-def without_left_red(pr):
-    """The checks of a PR without the failed ones that its body leaves red. The line is for the newest commit only,
+def without_left_red(rollup, pr):
+    """The rollup without the failed checks that the PR body leaves red. The line is for the newest commit only,
     because the next one can really break the same check. Two failed checks with one name are not told apart, so they
-    stay. A `local/` check stays too: this machine runs it again."""
-    rollup = pr.get("statusCheckRollup") or []
+    stay."""
     body = NOT_SAID.sub("", (pr.get("body") or "").replace("\r", ""))
-    left = {name for name, sha in LEFT_RED.findall(body)
-            if pr["headRefOid"].startswith(sha) and not name.startswith("local/")}
+    left = {name for name, sha in LEFT_RED.findall(body) if pr["headRefOid"].startswith(sha)}
     red = [check_name(c) for c in rollup if checks_state([c]) == "failing"]
     return [c for c in rollup if not (check_name(c) in left and red.count(check_name(c)) == 1
                                       and (c.get("conclusion") or c.get("state")) in {"FAILURE", "TIMED_OUT"})]
@@ -231,8 +230,9 @@ def missing_steps(cwd, reply=""):
         return "allow:gh-unavailable", missing
     pr = json.loads(r.stdout)
     gaps = assessment_gaps(pr, policy)
-    rollup = without_left_red(pr) if lands_once(top, policy) else pr.get("statusCheckRollup")
-    rollup = expected_checks(top, rollup)
+    rollup = expected_checks(top, pr.get("statusCheckRollup"))
+    if lands_once(top, policy):
+        rollup = without_left_red(rollup, pr)
     checks = checks_state(rollup)
     if pr["state"] == "MERGED":
         if policy == "ask-on-big-risk" and checks != "green":

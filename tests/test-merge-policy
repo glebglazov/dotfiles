@@ -153,14 +153,23 @@ with tempfile.TemporaryDirectory() as tmp:
           gate(big_risk, look, checks=[flaky[0], {**flaky[0], "workflowName": "nightly"}], more=named), "CI failing")
     check("a landing with the line only in a comment or an example",
           gate(big_risk, look, checks=flaky, more=f"<!--\r\n{named}-->\r\n```text\r\n{named}```\r\n> {named}"), "CI failing")
+    check("a landing with the line only in a code block that nobody closed",
+          gate(big_risk, look, checks=flaky, more=f"  ~~~\r\n{named}"), "CI failing")
     check("a landing that names a check that could not start",
           gate(big_risk, look, checks=[{**flaky[0], "conclusion": "STARTUP_FAILURE"}], more=named), "CI failing")
     check("a landing with a second red check", gate(big_risk, look, checks=[*flaky, *FAILED], more=named), "CI failing")
     check("a landing whose named check still runs: wait",
           gate(big_risk, look, checks=[{**flaky[0], "status": "IN_PROGRESS", "conclusion": None}], more=named), "still running")
     red_local = [{"__typename": "StatusContext", "context": "local/ios", "state": "FAILURE"}]
-    check("a landing cannot leave the local check red",
-          gate(big_risk, look, checks=red_local, more=named.replace("ui tests", "local/ios")), "CI failing")
+    (work / "Makefile").write_text("local-check:\n\ttrue\n")
+    check("a landing with a known failure of the local check that the PR names: merge it",
+          gate(big_risk, look, checks=red_local, more=named.replace("ui tests", "local/ios")), "not merged")
+    check("a landing cannot name a local check that did not run",
+          gate(big_risk, look, more=named.replace("ui tests", "local/ios")), "run `make local-check`")
+    (work / "Makefile").unlink()
+    check("a landing whose line is bold, with a Markdown link and no dash: merge it",
+          gate(big_risk, look, checks=flaky, more=f"**Left red:** `ui tests` at `{sha}`, [run 12](https://github.com/a/b/runs/12)"),
+          "not merged")
     (work / ".agents/skills/land").rmdir()
     check("with no landing, a named red check still stops", gate(big_risk, look, checks=flaky, more=named), "CI failing")
     git(work, "commit", "-q", "--allow-empty", "-m", "part 2")
