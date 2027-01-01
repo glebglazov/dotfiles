@@ -137,6 +137,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (work / ".agents/skills/land").mkdir(parents=True)
     check("big risk, with the land skill, parts left: stop is right", no_pr(big_risk, left), "")
     check("big risk, with the land skill, no PR: land it", no_pr(big_risk), "land the branch with the land skill")
+    (work / ".agents/skills/land").rename(work / ".agents/skills/land-on-main")
+    check("big risk, with the skill by its new name, no PR: land it", no_pr(big_risk), "land the branch with the land skill")
     (tmp / "pr.json").unlink(missing_ok=True)
 
     flaky = [{"__typename": "CheckRun", "name": "ui tests", "status": "COMPLETED", "conclusion": "FAILURE"}, *GREEN]
@@ -170,7 +172,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a landing whose line is bold, with a Markdown link and no dash: merge it",
           gate(big_risk, look, checks=flaky, more=f"**Left red:** `ui tests` at `{sha}`, [run 12](https://github.com/a/b/runs/12)"),
           "not merged")
-    (work / ".agents/skills/land").rmdir()
+    (work / ".agents/skills/land-on-main").rmdir()
     check("with no landing, a named red check still stops", gate(big_risk, look, checks=flaky, more=named), "CI failing")
     git(work, "commit", "-q", "--allow-empty", "-m", "part 2")
     check("parts left, and the last one not pushed: push it", no_pr("ask", left), "not pushed")
