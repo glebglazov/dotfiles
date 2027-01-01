@@ -6,7 +6,8 @@
 #   ask-on-any-risk - merge when CI is green and a second agent agrees
 #                     that the change is "✅ rather safe"
 #   ask-on-big-risk - merge when the agent judges that the door is two-way
-#                     and the change is verified; red CI stops it
+#                     and the change is verified; red CI stops it, unless a
+#                     landing names it as flaky or known (the land skill)
 #   direct          - no worktree, no PR: commit on the default branch and push
 default = "ask"
 

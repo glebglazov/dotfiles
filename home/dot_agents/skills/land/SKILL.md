@@ -48,9 +48,12 @@ command, or no answer from it, the policy is `ask`.
    `pr` skill. Where you do not have that skill, say what changed, how to undo
    it, and what does not come back. The evidence names each required check
    with its result, each check you added, and what did not run and why. Then
-   wait for the CI. A failure there goes through the same table. Done when the
-   body describes the last commit, and the CI is green on it, or the PR names
-   each failure left, or says that the repository has no CI.
+   wait for the CI. A failure there goes through the same table. For each failure
+   of the CI that the table lets you leave, give the body a line of its own,
+   which the done gate reads: ``Left red: `<check>` `` and the run that proves
+   it is flaky or known. Done when the body describes the last commit, and the
+   CI is green on it, or the PR names each failure left, or says that the
+   repository has no CI.
 6. **Merge or ask**, by the policy:
 
    | Policy | The lander |
