@@ -49,9 +49,10 @@ command, or no answer from it, the policy is `ask`.
    it, and what does not come back. The evidence names each required check
    with its result, each check you added, and what did not run and why. Then
    wait for the CI. A failure there goes through the same table. For each failure
-   of the CI that the table lets you leave, give the body a line of its own,
-   which the done gate reads: ``Left red: `<check>` `` and the run that proves
-   it is flaky or known. Done when the body describes the last commit, and the
+   of the CI that the table lets you leave, give the body this line, all on one
+   line. The done gate reads it, and a new commit needs a new one:
+   ``Left red: `<check>` at <commit> — <link to the run that proves it is flaky or known>``.
+   Done when the body describes the last commit, and the
    CI is green on it, or the PR names each failure left, or says that the
    repository has no CI.
 6. **Merge or ask**, by the policy:
@@ -115,6 +116,8 @@ it when the last commit has no result of it.
 
 First prove the cause. A flaky check passed and failed on the same commit. A
 known failure also fails on the default branch, in a run that you can name.
+A `local/` status never stays red: run it again when its check is flaky, and
+repair a known failure or ask the user.
 
 | Cause | Do |
 |---|---|

@@ -140,13 +140,21 @@ with tempfile.TemporaryDirectory() as tmp:
     (tmp / "pr.json").unlink(missing_ok=True)
 
     flaky = [{"__typename": "CheckRun", "name": "ui tests", "status": "COMPLETED", "conclusion": "FAILURE"}, *GREEN]
-    named = "- **Left red:** `ui tests` — passed and failed on this commit, run 12\r\n"
+    named = f"- Left red: `ui tests` at {sha[:7]} — https://github.com/acme/shop/actions/runs/12\r\n"
     check("a landing with a red check that the PR names: merge it", gate(big_risk, look, checks=flaky, more=named), "not merged")
     check("a landing that merged with a red check it names: done",
           gate(big_risk, look, checks=flaky, more=named, state="MERGED"), "")
     check("a landing with a red check that nobody names", gate(big_risk, look, checks=flaky), "CI failing")
     check("a landing that names the red check with no proof",
-          gate(big_risk, look, checks=flaky, more="Left red: `ui tests`\r\n"), "CI failing")
+          gate(big_risk, look, checks=flaky, more=f"Left red: `ui tests` at {sha[:7]} — TODO\r\n"), "CI failing")
+    check("a landing that named the red check of an older commit",
+          gate(big_risk, look, checks=flaky, more=named.replace(sha[:7], "0000000")), "CI failing")
+    check("a landing with two red checks of one name",
+          gate(big_risk, look, checks=[flaky[0], {**flaky[0], "workflowName": "nightly"}], more=named), "CI failing")
+    check("a landing with the line only in a comment or an example",
+          gate(big_risk, look, checks=flaky, more=f"<!--\r\n{named}-->\r\n```text\r\n{named}```\r\n> {named}"), "CI failing")
+    check("a landing that names a check that could not start",
+          gate(big_risk, look, checks=[{**flaky[0], "conclusion": "STARTUP_FAILURE"}], more=named), "CI failing")
     check("a landing with a second red check", gate(big_risk, look, checks=[*flaky, *FAILED], more=named), "CI failing")
     check("a landing whose named check still runs: wait",
           gate(big_risk, look, checks=[{**flaky[0], "status": "IN_PROGRESS", "conclusion": None}], more=named), "still running")

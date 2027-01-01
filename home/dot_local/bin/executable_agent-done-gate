@@ -15,7 +15,7 @@ Where the repository lands once (its policy is ask, or it has the land skill),
 the PR comes at the end of the whole feature. There a "NOT LANDED:" line lets
 an agent stop with no PR, when its work is pushed and is less than a day old.
 There a failed check also does not stop a merge when the PR body names it, as
-the land skill says: "Left red: `<check>`" and the run that proves it.
+the land skill says, for its newest commit and with a link to the proof.
 
 --shadow blocks nothing: it only logs what it would block, so the rules can
 be checked against real sessions first. Every stop is logged to
@@ -41,7 +41,9 @@ BIG_RISKS = [re.compile(axis + r" \$\\color\{(green|red)\}") for axis in "🚪�
 # The PR that ends a feature toggle: it merges only on Gleb's go.
 TOGGLE_ENDS = re.compile(r"🎚[^·]*\bon for everybody\b")
 JUDGED = re.compile(r"judged by a second agent at `?([0-9a-f]{7,40})")
-LEFT_RED = re.compile(r"^[^\w\n]*Left red:[ *]*`([^`\n]+)`[^\w\n]*\w", re.M)
+# Left red: `<check>` at <commit> — <link to the run that proves that it is flaky or known>
+LEFT_RED = re.compile(r"^(?:[-*] )?Left red: `([^`\n]+)` at `?([0-9a-f]{7,40})`? — https://\S+/\S+", re.M)
+NOT_SAID = re.compile(r"<!--.*?-->|^```.*?^```", re.M | re.S)
 LOCAL_CHECK = re.compile(r"^local-check\s*:(?!=)", re.M)
 CHECK_FAIL = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 
@@ -103,12 +105,21 @@ def checks_state(rollup):
     return "pending" if pending else "green"
 
 
-def without_left_red(rollup, body):
-    """The rollup without the failed checks that the PR names with a proof. A `local/` check runs on this machine, so
-    its failure is always repaired or asked about."""
-    named = {name for name in LEFT_RED.findall((body or "").replace("\r", "")) if not name.startswith("local/")}
-    return [c for c in rollup or [] if (c.get("name") or c.get("context")) not in named
-            or checks_state([c]) != "failing"]
+def check_name(check):
+    return check.get("name") or check.get("context")
+
+
+def without_left_red(pr):
+    """The checks of a PR without the failed ones that its body leaves red. The line is for the newest commit only,
+    because the next one can really break the same check. Two failed checks with one name are not told apart, so they
+    stay. A `local/` check stays too: this machine runs it again."""
+    rollup = pr.get("statusCheckRollup") or []
+    body = NOT_SAID.sub("", (pr.get("body") or "").replace("\r", ""))
+    left = {name for name, sha in LEFT_RED.findall(body)
+            if pr["headRefOid"].startswith(sha) and not name.startswith("local/")}
+    red = [check_name(c) for c in rollup if checks_state([c]) == "failing"]
+    return [c for c in rollup if not (check_name(c) in left and red.count(check_name(c)) == 1
+                                      and (c.get("conclusion") or c.get("state")) in {"FAILURE", "TIMED_OUT"})]
 
 
 def local_checks(rollup):
@@ -220,9 +231,8 @@ def missing_steps(cwd, reply=""):
         return "allow:gh-unavailable", missing
     pr = json.loads(r.stdout)
     gaps = assessment_gaps(pr, policy)
-    rollup = expected_checks(top, pr.get("statusCheckRollup"))
-    if lands_once(top, policy):
-        rollup = without_left_red(rollup, pr.get("body"))
+    rollup = without_left_red(pr) if lands_once(top, policy) else pr.get("statusCheckRollup")
+    rollup = expected_checks(top, rollup)
     checks = checks_state(rollup)
     if pr["state"] == "MERGED":
         if policy == "ask-on-big-risk" and checks != "green":

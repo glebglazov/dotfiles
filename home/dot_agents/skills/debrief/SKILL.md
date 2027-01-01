@@ -143,7 +143,8 @@ and writes the "judged by" part with the head commit. When it changed product
 code, it is an author too, and under every policy the steps below get another
 judge.
 
-1. **Start the judge** when the PR is open and its checks are green. Use a
+1. **Start the judge** when the PR is open and its checks are green, or a
+   landing names each one that it leaves red. Use a
    fresh sub-agent, because a fork of you has already made up its mind. Give
    it the PR URL, the worktree, the user's request in the user's words, and
    this task:
