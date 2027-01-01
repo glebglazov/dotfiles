@@ -174,7 +174,8 @@ def merged_just_now(pr):
 
 
 def lands_once(top, policy):
-    return policy == "ask" or os.path.exists(os.path.join(top, ".agents/skills/land"))
+    # A repository has the skill by its new name, land-on-main, or still by its old one.
+    return policy == "ask" or any(os.path.exists(os.path.join(top, ".agents/skills", name)) for name in ("land-on-main", "land"))
 
 
 def missing_steps(cwd, reply=""):
