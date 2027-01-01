@@ -1,0 +1,14 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* OPENCODE_API_KEY turns on both OpenCode Zen and Go, and OpenCode then starts
+       with a model of Zen. These defaults keep it on the Go subscription. Other
+       tools write this file too, so each setting that it has stays. */ -}}
+{{- $config := dict -}}
+{{- if trim .chezmoi.stdin }}{{ $config = fromJson .chezmoi.stdin }}{{ end -}}
+{{- if and (hasKey $config "model") (hasKey $config "small_model") -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   range $name := list "model" "small_model" -}}
+{{-     if not (hasKey $config $name) }}{{ $_ := set $config $name "opencode-go/gpt-5.6-luna" }}{{ end -}}
+{{-   end -}}
+{{-   toPrettyJson $config -}}
+{{- end -}}
