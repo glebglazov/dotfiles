@@ -38,7 +38,8 @@ With neither, stop, and tell the user that this repository has no full run.
    `python3 -I scripts/keeper_status.py claim -- <the full run command>`. A
    claim ends after an hour, and this form renews it until the command ends.
    With the CI, read each job. Done when every suite has a result: passed,
-   failed, or did not run and why. A suite that did not run is not a pass.
+   failed, or did not run and why. A suite that did not run is not a pass:
+   find out why, and run it again. When it still does not run, treat it as red.
 3. **When all passed**, run `python3 -I scripts/keeper_status.py good
    <commit>`, close the issue of the last red run when this run shows that all
    in it is repaired, and go to step 6. With the CI, only go to step 6.
@@ -56,8 +57,8 @@ With neither, stop, and tell the user that this repository has no full run.
    - Repair first. When no picked check covered the fault, correct the map of
      `scripts/pick-checks`, where there is one, in the same landing.
    - Revert the landing after two repairs that failed, by you or by others, or
-     when a repair needs a new design. A repair failed when the full run is
-     still red with it. The revert takes those repairs out too. This comes
+     when a repair needs a new design. A repair failed when the
+     fault it was for is still red in the full run. The revert takes those repairs out too. This comes
      before the rule of `land` to stop for a new design.
    - Ask the user when the repair changes what the product is meant to do. The
      issue, or your report with the CI, then has the cause, the options and

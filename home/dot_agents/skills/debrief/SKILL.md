@@ -97,8 +97,10 @@ part of it. It has these axes and a verdict. Fill each axis from the **merge sig
   the rest. Otherwise name the gap: a behaviour with no evidence, a failing
   or pending CI check, or the changed lines the coverage report shows as
   uncovered. A test that should cover a behaviour and did not run is a gap.
-  In a landing (the `land` skill), each required check passed, and the PR
-  names what did not run: a suite that cannot see the change is no gap.
+  In a landing (the `land` skill), each required check passed, or its failure
+  is one that the skill's table lets the lander name and leave, with the run
+  that proves it. The PR names what did not run: a suite that cannot see the
+  change is no gap.
   With checks `no-pr` or `none`, the evidence alone decides. For a change
   behind a toggle that is off, the changed behaviour is the off state: prove
   that nothing changes there. What only the user's use of the new path can
