@@ -1,4 +1,6 @@
 {
+  "defaultProvider": "opencode-go",
+  "defaultModel": "kimi-k3.1-pro",
   "packages": [
     "npm:pi-web-access"
   ],
