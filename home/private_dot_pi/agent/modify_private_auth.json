@@ -1,15 +1,12 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- /* Reads 1Password only for a provider that the file does not have, so a later
-       apply, diff or status does not ask for it. To rotate a key, delete its
-       provider from ~/.pi/agent/auth.json and apply the file again. */ -}}
-{{- $keys := dict "opencode-go" "op://Private/asf36p6fwjhjmlk4ivzxxpt5kq/password" -}}
+{{- /* Takes the OpenCode key out of the file, where each agent could read it. pi
+       prefers this file to OPENCODE_API_KEY, which .zshenv points at vakhter. Each
+       other login of pi stays. With no login left, chezmoi deletes the file. */ -}}
 {{- $auth := dict -}}
 {{- if trim .chezmoi.stdin }}{{ $auth = fromJson .chezmoi.stdin }}{{ end -}}
-{{- $out := .chezmoi.stdin -}}
-{{- range $provider, $reference := $keys -}}
-{{-   if not (hasKey $auth $provider) -}}
-{{-     $_ := set $auth $provider (dict "type" "api_key" "key" (onepasswordRead $reference $.onepasswordPersonalAccount)) -}}
-{{-     $out = toPrettyJson $auth -}}
-{{-   end -}}
+{{- if hasKey $auth "opencode-go" -}}
+{{-   $_ := unset $auth "opencode-go" -}}
+{{-   if $auth }}{{ toPrettyJson $auth }}{{ end -}}
+{{- else -}}
+{{-   .chezmoi.stdin -}}
 {{- end -}}
-{{- $out -}}
