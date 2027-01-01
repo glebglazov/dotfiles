@@ -188,5 +188,5 @@ is S-tier, when the environment is set up for it and the change is visual.
 Execution is A-tier: test results and console output. Name the exact test
 that failed before and passes now. Say what did not run.
 
-In a landing (the `land` skill), name each required check with its result,
+In a landing (the `land-on-main` skill), name each required check with its result,
 then each check that the lander added and why, then what did not run and why.

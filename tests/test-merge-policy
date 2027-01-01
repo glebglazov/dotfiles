@@ -131,14 +131,14 @@ with tempfile.TemporaryDirectory() as tmp:
         return json.loads(r.stdout)["reason"] if r.stdout else ""
 
     left = "Part 1 works.\n\nNOT LANDED: the settings screen"
-    check("ask, no PR: land it", no_pr("ask"), "land the branch with the land skill")
+    check("ask, no PR: land it", no_pr("ask"), "land the branch with the land-on-main skill")
     check("ask, no PR, parts left: stop is right", no_pr("ask", left), "")
     check("a PR for each part: parts left is no reason", no_pr(big_risk, left), "no PR")
     (work / ".agents/skills/land").mkdir(parents=True)
-    check("big risk, with the land skill, parts left: stop is right", no_pr(big_risk, left), "")
-    check("big risk, with the land skill, no PR: land it", no_pr(big_risk), "land the branch with the land skill")
+    check("big risk, with the skill by its old name, parts left: stop is right", no_pr(big_risk, left), "")
+    check("big risk, with the skill by its old name, no PR: land it", no_pr(big_risk), "land the branch with the land-on-main skill")
     (work / ".agents/skills/land").rename(work / ".agents/skills/land-on-main")
-    check("big risk, with the skill by its new name, no PR: land it", no_pr(big_risk), "land the branch with the land skill")
+    check("big risk, with the skill by its new name, no PR: land it", no_pr(big_risk), "land the branch with the land-on-main skill")
     (tmp / "pr.json").unlink(missing_ok=True)
 
     flaky = [{"__typename": "CheckRun", "name": "ui tests", "status": "COMPLETED", "conclusion": "FAILURE"}, *GREEN]

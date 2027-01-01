@@ -97,7 +97,7 @@ part of it. It has these axes and a verdict. Fill each axis from the **merge sig
   the rest. Otherwise name the gap: a behaviour with no evidence, a failing
   or pending CI check, or the changed lines the coverage report shows as
   uncovered. A test that should cover a behaviour and did not run is a gap.
-  In a landing (the `land` skill), each required check passed, or its failure
+  In a landing (the `land-on-main` skill), each required check passed, or its failure
   is one that the skill's table lets the lander name and leave, with the run
   that proves it. The PR names what did not run: a suite that cannot see the
   change is no gap.
@@ -127,7 +127,7 @@ else           → 👀 look first: <the first reason, in a few words>
 ```
 
 The verdict describes the change. Who merges it follows from the merge policy,
-in step 6 of the `land` skill, or step 5 of the Definition of done where the
+in step 6 of the `land-on-main` skill, or step 5 of the Definition of done where the
 repository has a PR for each part. With `ask-on-big-risk`, a "👀 look first"
 can merge without the human. Its Merge line keeps the verdict and adds why:
 `**Merge:** 👀 look first: <reason>. Merged on green: two-way door, verified.`
