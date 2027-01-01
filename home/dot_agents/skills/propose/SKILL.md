@@ -58,7 +58,7 @@ split.
 - **PRs.** Where the repository lands once (the Definition of done in the
   global `AGENTS.md`), the parts land together in one PR. Name another landing
   only where one is needed: the feature is too big for about five parts or one
-  day, or a part is on the `land` skill's list "What lands alone". In the
+  day, or a part is on the `land-on-main` skill's list "What lands alone". In the
   other repositories each part is one PR, and structural PRs go first.
 - **Order.** Take out the old path in the part that replaces it.
 - **Toggle.** When the work has a ⚠️ high-risk item (the `debrief` skill's

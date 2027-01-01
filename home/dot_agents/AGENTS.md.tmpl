@@ -184,16 +184,16 @@ merge policy names. Do not ask before each step. `merge-policy` prints the
 policy of the current repository, from `~/.agents/merge-policy.toml`.
 
 A repository **lands once** when its policy is `ask`, the default, or when it
-has `.agents/skills/land`, the same skill as my own copy. There the work has
-two stages:
+has `.agents/skills/land-on-main` (in some still `land`: use that one there).
+There the work has two stages:
 
 1. **Build** the whole feature on one branch, in a task worktree, from the
    up-to-date default branch. Choose the commits as you go: each one is one
    change that works. After each part of the feature, run the project's quick
    tests, lint and type checks, and run the change the way a user would, where
    the project has a driver. Then push, so that I can test the part.
-2. **Land** the branch once, with the `land` skill, when the feature is built.
-   Another agent checks it, opens the PR, and merges it or asks me. With
+2. **Land** the branch once, with the `land-on-main` skill, when the feature is
+   built. Another agent checks it, opens the PR, and merges it or asks me. With
    `ask`, it always asks me. After about five parts, or one day, land what
    already works for a user, and continue on a new branch.
 
@@ -236,8 +236,8 @@ body under "Decisions I made", or in the commit body for `direct`.
 End the turn before done only for a blocker: a choice that is hard to
 reverse, new scope, an action only I can do, a brief that I have not
 confirmed, or a check that fails for a cause outside the change (in a
-landing, the `land` skill decides about that check). Finish every step that
-does not depend on it, then end with one line:
+landing, the `land-on-main` skill decides about that check). Finish every step
+that does not depend on it, then end with one line:
 
 `BLOCKED: <what> — <what you need from me>`
 
@@ -329,8 +329,8 @@ there is a body.
 - In a structural change, the test assertions stay the same, and the tests pass
   before and after. A test file changes only to follow a rename or a move.
   If an assertion must change, the change is behavioural.
-- Where the repository lands once, the `land` skill names the merge method and
-  what to do with a failed check. In the others, squash and merge: the whole
+- Where the repository lands once, the `land-on-main` skill names the merge
+  method and what to do with a failed check. In the others, squash and merge: the whole
   PR becomes one commit. When you squash, make the squash commit's subject and
   body follow the commit rules above, not the default list of the PR's
   commits.

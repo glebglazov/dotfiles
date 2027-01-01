@@ -124,3 +124,9 @@
 	stripComponents = 4
 	include = ["**/.agents/skills/gog-slides/**"]
 	exact = true
+
+{{- /* Without the newest private submodule, this part is left out: an error here stops every chezmoi command. */}}
+{{ if stat (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/flow-skills.toml") -}}
+# My private skills
+{{ includeTemplate (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/flow-skills.toml") . | trim }}
+{{- end }}

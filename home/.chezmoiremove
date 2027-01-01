@@ -39,3 +39,8 @@ Library/LaunchAgents/com.glebglazov.peek.plist
 private/codex-code
 private/.zprofile
 .config/git/config-automations
+{{/* The private submodule brings what takes their place. */ -}}
+{{ if stat (joinPath .chezmoi.sourceDir "literal_private/chezmoi-includes/flow-skills.toml") -}}
+.agents/skills/land
+.agents/skills/keep
+{{- end }}
