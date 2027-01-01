@@ -30,7 +30,8 @@ With neither, stop, and tell the user that this repository has no full run.
    `python3 -I scripts/keeper_status.py claim` in it. When another run has the
    claim, tell the user who and since when, and stop. With the CI, take the
    newest commit of the default branch where the test jobs ran to their end.
-   Checks by bots and skipped jobs are no tests. When none of the last 20
+   Checks by bots and skipped jobs are no tests. Say in the report which newer
+   commits have no result. When none of the last 20
    commits has one, tell the user that this CI does not test the default
    branch, and stop. Done when you have one commit, and the claim where there
    is one.
@@ -56,7 +57,8 @@ With neither, stop, and tell the user that this repository has no full run.
      `scripts/pick-checks`, where there is one, in the same landing.
    - Revert the landing after two repairs that failed, or when a repair needs
      a new design.
-   - Ask the user when the repair changes what the product does. The issue,
+   - Ask the user when the repair changes what the product is meant to do. The
+     issue,
      or your report with the CI, then has the cause, the options and what you
      measured.
    - Leave the revert to the author when the landing changed stored data or
@@ -64,7 +66,8 @@ With neither, stop, and tell the user that this repository has no full run.
      writes to people, you do not.
 
    Then do the full run again from step 1, on the new commit. Done when a full
-   run passed, or each failure left waits for a person.
+   run passed, or each failure left waits for a person. When a repair waits for
+   the go, say that `/keep` is due again after the merge.
 6. **Report** the last good commit and its age, what was red and which landing
    brought it, what you repaired or reverted, and what waits for whom. Remove
-   the worktree, if you made one.
+   the worktree you made, unless a PR from it still waits.
