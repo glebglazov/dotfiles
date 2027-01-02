@@ -184,6 +184,14 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run(tmp / "old", "agent-done-gate", stdin=json.dumps({"cwd": str(tmp / "old"), "last_assistant_message": left}))
     check("parts left, on a branch older than a day: land it", r.stdout, "more than one day old")
 
+    def line(reply):
+        no_pr("ask", reply)
+        return json.loads((tmp / ".local/state/agent-done-gate/log.jsonl").read_text().splitlines()[-1])["line"]
+
+    check("the log has the line that tells what the agent waits for", line("Done.\n\n`BLOCKED: brief — confirm it`"), "BLOCKED: brief — confirm it")
+    check("the log has the last of two lines", line("WAITING: CI\n\nNOT LANDED: the settings screen"), "NOT LANDED: the settings screen")
+    check("the log has no line when the reply has none", line("All of it is done."), "")
+
     def local(state):
         return [{"__typename": "StatusContext", "context": "local/ios", "state": state}]
 
