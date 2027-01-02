@@ -19,7 +19,8 @@ the land-on-main skill says, for its newest commit and with a link to the proof.
 
 --shadow blocks nothing: it only logs what it would block, so the rules can
 be checked against real sessions first. Every stop is logged to
-~/.local/state/agent-done-gate/log.jsonl.
+~/.local/state/agent-done-gate/log.jsonl, with the text of its BLOCKED:,
+WAITING: or NOT LANDED: line, which pult shows in its list.
 """
 import json
 import os
@@ -31,6 +32,8 @@ from datetime import datetime, timedelta, timezone
 
 LOG = os.path.expanduser("~/.local/state/agent-done-gate/log.jsonl")
 ESCAPE = re.compile(r"^\s*`?(BLOCKED|WAITING):", re.M)
+# The line that tells Gleb what the agent waits for.
+LAST_LINE = re.compile(r"^\s*`?((?:BLOCKED|WAITING|NOT LANDED):[^\n]*?)`?\s*$", re.M)
 NOT_LANDED = re.compile(r"^\s*`?NOT LANDED:", re.M)
 # Agents also write "**Merge** ✅", so the line needs only the word and a verdict.
 MERGE_LINE = re.compile(r"^[^\w\n]*Merge\b.*(?:✅ rather safe|👀 look first).*$", re.M)
@@ -269,10 +272,12 @@ def main():
     else:
         verdict, missing = missing_steps(cwd, reply)
 
+    said = LAST_LINE.findall(reply)
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     with open(LOG, "a") as f:
         f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "session": event.get("session_id"),
-                            "cwd": cwd, "verdict": verdict, "missing": missing, "shadow": shadow}) + "\n")
+                            "cwd": cwd, "verdict": verdict, "missing": missing, "shadow": shadow,
+                            "line": said[-1][:300] if said else ""}) + "\n")
 
     if verdict == "block" and not shadow:
         print(json.dumps({"decision": "block", "reason":
